@@ -116,8 +116,10 @@ const isH=c=>/[\u3400-\u9fff\u{20000}-\u{3ffff}]/u.test(c);
 const FW={阮:'guan gun un uan',我:'gua ua',就:'to tio tsiu tioh toh',甲:'kah ka kap',佮:'kah ka kap',到:'kau kah ka',的:'e',是:'si',佇:'ti',袂:'be bue',會:'e ue',才:'tsiah tsia',著:'tioh tio',去:'khi',來:'lai',矣:'ah a',啦:'lah la',嘛:'ma',伊:'i',閣:'koh ko',咧:'leh teh le te',予:'hoo ho',落:'loh lo lueh',起:'khi'};
 const cano=b=>b.replace(/^j/,'l').replace(/er|ere/,'e').replace('ue','e').replace('ir','i').replace('enn','inn').replace('ionn','iunn');
 const sand=p=>/[ptk]$/.test(p.b)?{4:[8],8:[4,3]}[p.t]||[]:/h$/.test(p.b)?{4:[2,1],8:[3,4]}[p.t]||[]:{1:[7],2:[1],3:[2],5:[7,3],7:[3]}[p.t]||[];
+/* AI 有時用數字標聲調（gun2），換回調符（gún） */
+function mark(b,t){const m=MK[t];if(!m)return b;const k=[/a/,/oo/,/[eo]/,/iu|ui/,/[iu]/,/ng/,/m/].findIndex(r=>r.test(b));if(k<0)return b;const r=[/a/,/o/,/[eo]/,/iu|ui/,/[iu]/,/n(?=g)/,/m/][k];return nfc(b.replace(r,x=>x+m))}
 function heard(tr){const o=[];tr.forEach(l=>{const s=l[0].toLowerCase().normalize('NFD').replace(/o\u0358/g,'oo').replace(/\u207f/g,'nn').replace(/\bch/g,'ts').replace(/[–—]/g,'--');
-  for(const m of s.matchAll(/(--)?([a-z\u0300-\u036f]+)(\s*[(（][?？][)）])?/g)){const p=parse(m[2]);if(/^(eh|en|hm+|um|uh)$/.test(p.b))continue;o.push({s:nfc(m[2]),...p,lt:!!m[1],u:!!m[3]})}});return o}
+  for(const m of s.matchAll(/(--)?([a-z\u0300-\u036f]+)([0-9])?(\s*[(（][?？][)）])?/g)){const p=parse(m[2]),g=+(m[3]||0);if(g&&g<10)p.t=g===6?2:g;if(/^(eh|en|hm+|um|uh)$/.test(p.b))continue;o.push({s:g?mark(p.b,p.t):nfc(m[2]),...p,lt:!!m[1]||m[3]==='0',u:!!m[4]})}});return o}
 /* 0 一樣、1 只有聲調不同、2 音不同 */
 function cmp(r,h){if(FW[r.c]&&FW[r.c].split(' ').includes(h.b)&&(r.c!=='落'||h.t!==5))return 0;
   const A=[r,...r.v];let best=2;for(const a of A){const same=a.b===h.b||cano(a.b)===cano(h.b);
