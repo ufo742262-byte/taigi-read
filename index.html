@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>台語朗讀練習</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+/* 配色取自水果攤：茄仔紫、蓮霧紅、檨仔黃、菜瓜綠、芋仔冰底 */
+:root{--kio:#47285f;--kio2:#6b4488;--lian:#d23f68;--suan:#f6bb35;--tshai:#22734f;--oo:#f1edf7;--card:#fff;--ink:#2a1b36;--mut:#6d6178;--line:#dcd3e6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--oo);color:var(--ink);font:17px/1.65 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.tw,h1,h2,.btn,nav button{font-family:Huninn,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+main{max-width:620px;margin:0 auto;padding:0 18px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--suan);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:center;max-width:620px;margin:0 auto;padding:14px 18px 10px}
+.top b{font-family:Huninn,sans-serif;font-weight:400;font-size:19px}
+.top button{background:none;border:0;padding:10px 0 10px 14px;color:var(--kio2)}
+h1{font-size:27px;font-weight:400;margin:8px 0 4px;line-height:1.35}
+h2{font-size:21px;font-weight:400;margin:30px 0 10px}
+p{margin:0 0 12px}.mut{color:var(--mut);font-size:15px}
+.hero{background:var(--kio);color:#fff;margin:0 -18px;padding:22px 24px 26px;border-radius:0 0 30px 30px}
+.hero .mut{color:#d9cbe6}
+.hero .big{font-size:60px;line-height:1.2;margin:6px 0 2px}
+.tone{display:flex;gap:6px;flex-wrap:wrap}
+.syl{display:inline-flex;flex-direction:column;align-items:center;min-width:46px}
+.syl svg{width:46px;height:30px;display:block}
+.syl span{font-family:Huninn,sans-serif;font-size:22px}
+.btn{display:block;width:100%;min-height:54px;padding:12px 18px;border-radius:16px;border:2px solid var(--kio);background:var(--card);font-size:19px;text-align:center}
+.btn.go{background:var(--suan);border-color:var(--suan);color:#33210a}
+.btn.fill{background:var(--kio);color:#fff}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.list{border-top:1px solid var(--line)}
+.list>button,.list>div{display:flex;width:100%;justify-content:space-between;align-items:center;gap:14px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:15px 2px;min-height:60px}
+.list b{font-weight:400;font-family:Huninn,sans-serif;font-size:19px;display:block}
+.list small{color:var(--mut);font-size:15px;display:block;line-height:1.5}
+.list i{font-style:normal;color:var(--kio2);white-space:nowrap;font-size:15px}
+.tip{border-left:6px solid var(--suan);background:#fff8e4;padding:12px 16px;border-radius:0 14px 14px 0;margin:16px 0}
+.tip b{display:block;font-family:Huninn,sans-serif;font-weight:400;font-size:18px}
+.alert{background:#fde6ec;border-radius:14px;padding:12px 16px;margin:16px 0}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin:6px 0 16px}.bar i{display:block;height:100%;background:var(--lian)}
+.q{font-size:19px;margin:16px 0 8px}
+.word{font-size:54px;line-height:1.25;margin:4px 0}
+.sent{font-size:25px;line-height:1.6;margin:6px 0}
+.play{display:inline-flex;align-items:center;gap:10px;min-height:54px;padding:8px 22px 8px 16px;border:0;border-radius:30px;background:var(--lian);color:#fff;font:19px Huninn,sans-serif;margin:8px 8px 8px 0}
+.play.s{background:#fff;color:var(--lian);box-shadow:inset 0 0 0 2px var(--lian)}
+.play svg{width:24px;height:24px;fill:currentColor}
+.ops{display:grid;gap:10px;margin:14px 0}
+.ops button{min-height:58px;border:2px solid var(--line);background:#fff;border-radius:16px;padding:10px 16px;text-align:left;font-size:19px;line-height:1.45}
+.ops.tw button{font-size:23px}
+.ops .ok{border-color:var(--tshai);background:#e3f3ea}.ops .no{border-color:var(--lian);background:#fde6ec}
+.res{border-radius:16px;padding:14px 16px;margin:14px 0;background:#fff}
+.res.ok{box-shadow:inset 0 0 0 2px var(--tshai)}.res.no{box-shadow:inset 0 0 0 2px var(--lian)}
+.res h3{margin:0 0 6px;font:20px Huninn,sans-serif}.ok h3{color:var(--tshai)}.no h3{color:var(--lian)}
+input.sp{width:100%;font:27px Huninn,sans-serif;padding:12px 14px;border:2px solid var(--kio);border-radius:16px;background:#fff;color:var(--ink)}
+.keys{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0}
+.keys button{min-height:54px;border:0;border-radius:12px;background:#e0d5ec;font:24px/1 Huninn,sans-serif;padding:4px 0}
+.keys small{display:block;font-size:13px;margin-top:5px}
+.seg{padding:6px 10px;border-radius:12px}.seg.on{background:#fff3cf}
+.seg.cl{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;text-align:left;min-height:52px}
+.seg.cl.on{background:#fff3cf}.seg.cl .tw{font-size:25px}.seg.cl em{font-style:normal;color:var(--lian);font-family:Huninn,sans-serif;font-size:21px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;max-width:150px;border:0;background:none;min-height:62px;font-size:18px;color:var(--mut);border-top:4px solid transparent}
+nav .on{color:var(--kio);border-top-color:var(--lian)}
+.dock{position:sticky;bottom:calc(62px + env(safe-area-inset-bottom));background:var(--oo);padding:10px 0;z-index:2}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:16px}td,th{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-weight:400;color:var(--mut);white-space:nowrap}td:first-child{white-space:nowrap}
+details{border-bottom:1px solid var(--line)}summary{padding:15px 0;font:19px Huninn,sans-serif;cursor:pointer}
+.src{font-size:14px;color:var(--mut)}
+input[type=date],input[type=search]{font:inherit;padding:11px 12px;border:1px solid var(--mut);border-radius:12px;width:100%;background:#fff;color:var(--ink);min-height:48px}
+.art{background:#fff;border-radius:16px;padding:16px 16px 4px;font-size:22px;line-height:2}.art.py{line-height:2.5}
+.art ruby{margin:0 2px}.art p{margin:0 0 14px;text-indent:2em}.art rt{font-size:12px;color:var(--mut)}
+.wd{cursor:pointer;border-radius:5px}.wd:active{background:#fff3cf}
+.bx{background:#fde6ec;color:#a81f48;border-bottom:3px solid var(--lian);border-radius:4px 4px 0 0}.bt{background:#fff3cf;border-bottom:3px dotted #b57c00}.bm{color:#8b7f95;text-decoration:line-through}
+ol.st{margin:14px 0;padding-left:1.5em}ol.st li{margin-bottom:8px}
+a.btn{text-decoration:none;color:var(--ink);line-height:1.5}a.btn.go{color:#33210a}
+</style>
+<style>
+body{padding-bottom:calc(200px + env(safe-area-inset-bottom))}
+.rec{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 18px calc(12px + env(safe-area-inset-bottom));z-index:5}
+.rec>div{max-width:584px;margin:0 auto}
+.rec p{margin:0 0 8px;text-align:center}.rec .btn{display:flex;align-items:center;justify-content:center;gap:10px}
+.rec .stop{background:var(--lian);border-color:var(--lian);color:#fff}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--lian);flex:none}
+.lv{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin:0 0 10px}.lv i{display:block;height:100%;width:0;background:var(--tshai)}
+audio{width:100%;margin:6px 0 4px}
+#toast{bottom:190px!important}
+</style>
+</head>
+<body>
+<main id="m"></main>
+<div class="rec"><div id="rc"></div></div>
+<script>
+const RD={"A":[{"t":"阿媽的灶跤","p":["阮阿媽的灶跤無大，毋過逐項物件攏囥甲真整齊。阿媽講，煮食第一要緊的是清氣，第二才是好食。","見若過年，阿媽透早四點就起床炊粿。伊講炊粿的時陣，囡仔人袂使佇邊仔烏白講話，若無粿會炊袂熟。我細漢的時真相信，攏恬恬坐佇椅頭仔頂看。等到大漢，我才知影阿媽是驚阮去予燒氣燙著，才會按呢講。","舊年阿媽跤疼，袂當徛傷久，就換手予阮來炊粿。阿媽坐佇椅頭仔頂，教阮落糖、攪粿。頭一擺炊的粿傷軟，逐家攏笑甲腹肚疼。阿媽煞講：「無要緊，粿軟，人的心肝嘛軟。」","我想，阿媽欲留予阮的，毋但是炊粿的工夫，猶有一家伙仔做伙拍拚的滋味。"]},{"t":"社區鬥陣食暗頓","p":["埔仔社區欲辦「鬥陣食暗頓」的活動，歡迎逐家來參加。","時間是九月二十五，拜六下晡五點到暗時八點。所在是活動中心頭前的大埕。若是落雨，就徙去活動中心內底。","每一戶出一項菜，上無愛有十个人食的份量。無法度煮食的，會當出兩百箍，予社區攢飲料佮果子。逐家著愛家己紮碗箸，減少糞埽。","欲參加的人，九月二十進前去揣里長報名，欲敲電話嘛會使。報名了後若是袂當來，請提早兩工講。","彼暗閣有囡仔唱歌比賽，六點半開始，頭名會當得著一台跤踏車。欲比賽的囡仔，上慢六點就愛到位。"]},{"t":"火車頂的阿伯","p":["彼工我坐火車欲轉去後頭厝，車內的人挨挨陣陣。我搝一跤大跤的行李，徛甲跤強欲斷去。邊仔有一个阿伯看著，就徛起來講：「小姐，你坐啦，我後一站就欲落車矣。」我共伊說多謝，就坐落去。","火車過一站閣一站。我欲去便所的時，煞看著阿伯徛佇另外一節車廂，根本就無落車。我行過去問伊，伊笑笑仔講：「我若講我猶閣真遠，你就毋敢坐矣。」","我聽了，面煞紅起來。彼當陣我才了解，鬥相共毋是愛大聲講予人知，是愛替別人設想，予人無負擔。","對彼工開始，我若讓位予別人，嘛攏講：「我後一站就欲落車矣。」"]},{"t":"風颱暝","p":["細漢的時，阮兜蹛佇溪邊。逐擺聽著放送講風颱欲來，阿爸就開始無閒。伊先爬起去厝頂，用索仔共厝頂縛予絚，閣提枋仔共窗仔釘予好。阿母就趕緊去買菜，因為風颱了後，菜價一定會起。","彼當陣我毋知影通驚，顛倒感覺真心適。因為停電的時，一家伙仔會點蠟燭，圍佇桌仔邊聽阿公講故事。外口的風愈透，阿公的聲就愈大。","有一年，溪水淹入來厝內，淹到跤頭趺遐懸。阿爸先偝阿公去樓頂，才轉來抱我。彼暝我看著阿爸的手攏咧掣，才知影伊嘛會驚。","這馬我家己做老爸矣。風颱欲來的時，我嘛會爬起去厝頂。囡仔笑我傷過煩惱，我干焦笑笑，無應伊。"]},{"t":"柑仔店","p":["較早無便利商店，逐个庄頭攏有一間柑仔店。店面無大，毋過糖仔、豆油、鹽、簿仔，逐項都有。","佇柑仔店買物件，無一定愛紮現金。頭家會提一本簿仔，共人客欠的錢寫起來，等人客領薪水，才做一擺還。這號做「賒數」。頭家敢予人賒，是因為逐家攏熟似，知影對方是啥物款人。","柑仔店嘛是庄內消息上濟的所在。啥人欲娶新婦、啥人的囝考牢大學，去柑仔店坐一下就知。","這馬便利商店二十四點鐘攏開，閣會當納稅金、寄物件，確實真利便。毋過店員換來換去，人客買了就走，罕得有人會停落來開講。有人講，咱得著利便，煞拍無去人佮人的感情。"]},{"t":"囝的願望","p":["阿雄逐工下班轉來，頭一項代誌就是提手機仔出來看，連食飯都毋放。囝共伊講話，伊喙講「好」，目睭猶是看手機仔。","有一工，學校的老師敲電話來，講囝寫一篇作文，題目是〈我的願望〉。囝寫講：「我想欲變做一支手機仔。按呢，阿爸就會逐工看我，出門會紮我，欲睏的時，嘛會共我囥佇枕頭邊。」","阿雄聽了，規个人戇去，目箍嘛紅起來。彼暗，伊買一个籃仔囥佇門邊，規定逐家入門就愛共手機仔囥入去，食飽飯才會使提。","頭幾工，阿雄的手若像無地囥，不時想欲行去門邊。過一個月，伊發現囝的話愈來愈濟，連學校佗一个同學愛食菜頭粿，伊都知。阿雄講：「原來毋是囝無愛講話，是我無咧聽。」"]}]};
+const SP=[{"r":["guán a má ê tsàu kha bô tuā m̄ koh ta̍k hāng mi̍h kiānn lóng khǹg kah tsin tsíng tsê a má kóng tsú tsia̍h tē it iàu kín ê sī tshing khì tē jī tsiah sī hó tsia̍h","kiàn nā kuè nî a má thàu tsá sì tiám tō khí tshn̂g tshue kué i kóng tshue kué ê sî tsūn gín á lâng bē sái tī pinn á oo pe̍h kóng uē nā bô kué ē tshue bē si̍k guá sè hàn ê sî tsin siong sìn lóng tiām tiām tsē tī í thâu á tíng khuànn tán kàu tuā hàn guá tsiah tsai iánn a má sī kiann guán khì hōo sio khì thǹg tio̍h tsiah ē án ne kóng","kū nî a má kha thiànn bē tàng khiā siunn kú tō uānn tshiú hōo guán lâi tshue kué a má tsē tī í thâu á tíng kà guán lo̍h thn̂g kiáu kué thâu tsi̍t pái tshue ê kué siunn nńg ta̍k ke lóng tshiò kah pak tóo thiànn a má suah kóng bô iàu kín kué nńg lâng ê sim kuann mā nńg","guá siūnn a má beh lâu hōo guán ê m̄ nā sī tshue kué ê kang hu iáu ū tsi̍t ke hué á tsò hué phah piànn ê tsu bī"],"w":{"0-0":[1,3401],"0-1":[2,4621],"0-3":[1,4370],"0-4":[2,3319],"0-6":[1,8563],"0-8":[2,1114],"0-10":[2,14605],"0-12":[2,4343],"0-14":[1,12772],"0-15":[1,3017],"0-16":[1,1848],"0-17":[1,6374],"0-18":[2,11690],"0-20":[2,4621],"0-23":[2,8624],"0-25":[2,7693],"0-27":[2,5549],"0-29":[1,4370],"0-30":[1,4997],"0-31":[2,7543],"0-33":[1,7691],"0-34":[1,44],"0-35":[2,386],"1-0":[2,3443],"1-2":[2,10178],"1-4":[2,4621],"1-6":[2,7928],"1-9":[1,12451],"1-10":[1,8292],"1-11":[2,6709],"1-13":[2,4362],"1-15":[1,2047],"1-17":[2,4362],"1-19":[1,4370],"1-20":[2,6036],"1-22":[3,2144],"1-25":[2,6643],"1-27":[1,2858],"1-28":[2,12876],"1-30":[3,0],"1-33":[1,10051],"1-34":[2,5480],"1-36":[1,10694],"1-37":[1,9565],"1-38":[1,4317],"1-39":[1,6632],"1-42":[3,0],"1-45":[1,6006],"1-46":[1,6374],"1-47":[2,5253],"1-49":[1,12772],"1-50":[2,4942],"1-53":[1,2858],"1-54":[3,8512],"1-57":[1,8013],"1-60":[1,3592],"1-61":[2,495],"1-64":[1,207],"1-65":[2,4408],"1-67":[2,4621],"1-69":[1,4997],"1-71":[1,3401],"1-72":[1,1395],"1-73":[1,564],"1-74":[1,11772],"1-76":[1,11775],"1-78":[2,466],"1-80":[2,5014],"2-0":[2,12556],"2-2":[2,4621],"2-4":[1,10059],"2-5":[1,6340],"2-6":[2,6656],"2-8":[1,7226],"2-11":[1,8292],"2-12":[2,8428],"2-14":[1,564],"2-15":[1,3401],"2-16":[1,3529],"2-17":[2,4362],"2-19":[2,4621],"2-22":[1,2858],"2-23":[3,8512],"2-26":[1,8013],"2-28":[1,3401],"2-30":[1,11827],"2-31":[1,13260],"2-32":[1,10694],"2-34":[1,1],"2-35":[1,12482],"2-36":[1,4317],"2-37":[1,4370],"2-38":[1,10694],"2-41":[2,7947],"2-43":[1,12772],"2-45":[1,1848],"2-46":[2,9907],"2-48":[1,6340],"2-49":[2,4621],"2-53":[3,8623],"2-56":[1,10694],"2-58":[1,46],"2-59":[1,4370],"2-60":[2,934],"2-62":[1,10384],"3-2":[2,4621],"3-4":[1,7469],"3-6":[1,564],"3-7":[1,3401],"3-8":[1,4370],"3-9":[2,921],"3-11":[1,4997],"3-12":[2,4362],"3-14":[1,4370],"3-15":[2,263],"3-17":[2,8599],"3-19":[4,25],"3-23":[2,6947],"3-25":[2,4035],"3-27":[1,4370],"3-28":[2,8605]},"v":{"0-0":"gún","0-6":"bôr","0-9":"kò kù","1-0":"kìnn","1-10":"tio̍h tiō to̍h","1-27":"tīr tū tǐr","1-36":"ké kér","1-37":"erē uē","1-38":"tshe tsher","1-53":"tīr tū tǐr","1-71":"gún","1-72":"khìr khù","1-73":"hǒo","2-11":"tio̍h tiō to̍h","2-14":"hǒo","2-15":"gún","2-22":"tīr tū tǐr","2-28":"gún","2-32":"ké kér","2-35":"páinn","2-36":"tshe tsher","2-38":"ké kér","2-46":"bak","2-56":"ké kér","3-4":"berh boh bueh","3-6":"hǒo","3-7":"gún","3-10":"niā"}},{"r":["poo á siā khu beh pān tàu tīn tsia̍h àm tǹg ê ua̍h tāng huan gîng ta̍k ke lâi tsham ka","sî kan sī káu gue̍h jī tsa̍p gōo pài la̍k ē poo gōo tiám kàu àm sî peh tiám sóo tsāi sī ua̍h tāng tiong sim thâu tsîng ê tuā tiânn nā sī lo̍h hōo tō suá khì ua̍h tāng tiong sim lāi té","muí tsi̍t hōo tshut tsi̍t hāng tshài siōng bô ài ū tsa̍p ê lâng tsia̍h ê hūn liōng bô huat tōo tsú tsia̍h ê ē tàng tshut nn̄g pah khoo hōo siā khu tshuân ím liāu kah kué tsí ta̍k ke tio̍h ài ka kī tsah uánn tī kiám tsió pùn sò","beh tsham ka ê lâng káu gue̍h jī tsa̍p tsìn tsîng khì tshuē lí tiúnn pò miâ beh khà tiān uē mā ē sái pò miâ liáu āu nā sī bē tàng lâi tshiánn thê tsá nn̄g kang kóng","hit àm koh ū gín á tshiùnn kua pí sài la̍k tiám puànn khai sí thâu miâ ē tàng tit tio̍h tsi̍t tâi kha ta̍h tshia beh pí sài ê gín á siōng bān la̍k tiám tō ài kàu uī"],"w":{"0-0":[1,5857],"0-1":[1,1300],"0-2":[1,4377],"0-3":[1,7010],"0-4":[1,7469],"0-5":[1,11948],"0-6":[2,6855],"0-8":[2,5650],"0-11":[1,4370],"0-12":[2,5193],"0-14":[2,13201],"0-16":[2,7947],"0-18":[1,3529],"0-19":[2,7033],"1-0":[2,6050],"1-2":[1,4997],"1-5":[1,44],"1-8":[2,13684],"1-10":[2,432],"1-13":[1,12451],"1-14":[1,3592],"1-15":[2,9598],"1-18":[1,12451],"1-19":[2,4001],"1-21":[1,4997],"1-22":[2,5193],"1-24":[2,612],"1-26":[2,12058],"1-28":[1,4370],"1-30":[1,5858],"1-31":[2,5468],"1-33":[2,9920],"1-35":[1,8292],"1-36":[1,7225],"1-37":[1,1395],"1-38":[2,5193],"1-40":[2,612],"1-42":[2,665],"2-0":[1,3276],"2-1":[1,1],"2-2":[1,793],"2-3":[1,1378],"2-4":[1,1],"2-5":[1,9219],"2-6":[1,8930],"2-7":[2,13881],"2-9":[1,9427],"2-12":[1,171],"2-13":[1,46],"2-15":[1,4370],"2-16":[2,2087],"2-18":[3,8612],"2-21":[2,8624],"2-23":[1,4370],"2-24":[2,9616],"2-26":[1,1378],"2-29":[1,10682],"2-30":[1,564],"2-31":[1,4377],"2-32":[1,7010],"2-33":[1,13193],"2-34":[1,9223],"2-35":[1,6004],"2-37":[2,4196],"2-39":[2,7947],"2-41":[2,14607],"2-43":[2,5899],"2-46":[2,9795],"2-48":[1,8524],"2-50":[2,12265],"3-0":[1,7469],"3-1":[2,7033],"3-3":[1,4370],"3-4":[1,46],"3-7":[1,44],"3-9":[2,9117],"3-11":[1,1395],"3-12":[1,8409],"3-13":[1,3400],"3-15":[1,8250],"3-17":[1,7469],"3-18":[3,10556],"3-21":[1,10384],"3-22":[2,9591],"3-24":[1,8250],"3-26":[2,113],"3-28":[2,5468],"3-30":[2,6656],"3-32":[1,3529],"3-34":[1,8358],"3-35":[1,2435],"4-0":[1,3876],"4-1":[1,9564],"4-2":[1,10906],"4-4":[2,2142],"4-8":[2,1185],"4-11":[1,12451],"4-15":[2,12052],"4-17":[2,9616],"4-21":[1,1],"4-22":[1,1406],"4-23":[3,10126],"4-26":[1,7469],"4-27":[2,1185],"4-29":[1,4370],"4-30":[2,2142],"4-33":[1,10498],"4-35":[1,12451],"4-36":[1,8292],"4-37":[1,9427],"4-38":[2,3633]},"v":{"0-4":"berh boh bueh","0-13":"tōng","1-10":"e","1-23":"tōng","1-35":"tio̍h tiō to̍h","1-37":"khìr khù","1-39":"tōng","2-7":"siāng","2-30":"hǒo","2-44":"tī","3-0":"berh boh bueh","3-11":"khìr khù","3-12":"tshē tshēr tshěr","3-15":"pòr","3-17":"berh boh bueh","3-23":"saih","3-24":"pòr","4-26":"berh boh bueh","4-36":"tio̍h tiō to̍h"}},{"r":["hit kang guá tsē hué tshia beh tńg khì āu thâu tshù tshia lāi ê lâng e e tīn tīn guá khiú tsi̍t kha tuā kha ê hîng lí khiā kah kha kiōng beh tn̄g khì pinn á ū tsi̍t ê a peh khuànn tio̍h tō khiā khí lâi kóng sió tsiá lí tsē lah guá āu tsi̍t tsām tō beh lo̍h tshia ah guá kā i sueh to siā tō tsē lo̍h khì","hué tshia kuè tsi̍t tsām koh tsi̍t tsām guá beh khì piān sóo ê sî suah khuànn tio̍h a peh khiā tī līng guā tsi̍t tsat tshia siunn kin pún tō bô lo̍h tshia guá kiânn kuè khì mn̄g i i tshiò tshiò á kóng guá nā kóng guá iáu koh tsin hn̄g lí tō m̄ kánn tsē ah","guá thiann liáu bīn suah âng khí lâi hit tang tsūn guá tsiah liáu kái tàu sann kāng m̄ sī ài tuā siann kóng hōo lâng tsai sī ài thè pa̍t lâng siat sióng hōo lâng bô hū tam","tuì hit kang khai sí guá nā niū uī hōo pa̍t lâng mā lóng kóng guá āu tsi̍t tsām tō beh lo̍h tshia ah"],"w":{"0-0":[1,3876],"0-4":[2,1242],"0-6":[1,7469],"0-7":[2,12625],"0-9":[3,4972],"0-14":[1,4370],"0-15":[1,46],"0-16":[4,14409],"0-21":[1,9479],"0-22":[1,1],"0-23":[1,10059],"0-25":[1,10059],"0-26":[1,4370],"0-27":[2,2660],"0-29":[1,7226],"0-30":[1,1848],"0-31":[1,10059],"0-32":[2,7211],"0-35":[1,1395],"0-36":[2,12876],"0-39":[1,1],"0-40":[1,171],"0-41":[2,4539],"0-45":[1,8292],"0-46":[2,7257],"0-48":[1,3529],"0-50":[2,354],"0-52":[1,2868],"0-54":[1,7069],"0-57":[1,1],"0-58":[1,6427],"0-59":[1,8292],"0-60":[1,7469],"0-61":[2,9910],"0-63":[1,3336],"0-65":[1,2099],"0-66":[1,2047],"0-67":[3,10831],"0-70":[1,8292],"0-72":[2,9893],"1-0":[2,1242],"1-3":[1,1],"1-4":[1,6427],"1-5":[1,10906],"1-6":[1,1],"1-7":[1,6427],"1-9":[1,7469],"1-10":[1,1395],"1-11":[2,4675],"1-13":[1,4370],"1-14":[1,6006],"1-18":[2,4539],"1-20":[1,7226],"1-21":[1,2858],"1-22":[2,1452],"1-24":[1,1],"1-28":[2,6102],"1-30":[1,8292],"1-31":[1,8563],"1-32":[2,9910],"1-36":[2,10168],"1-39":[1,2047],"1-40":[1,2047],"1-43":[1,1300],"1-49":[2,8663],"1-51":[1,6374],"1-53":[1,2868],"1-54":[1,8292],"1-55":[2,1072],"1-58":[1,3336],"2-2":[1,43],"2-6":[2,6716],"2-8":[3,14085],"2-12":[1,207],"2-13":[1,43],"2-15":[3,6842],"2-18":[2,990],"2-20":[1,9427],"2-21":[2,544],"2-24":[1,564],"2-25":[1,46],"2-27":[1,4997],"2-28":[1,9427],"2-29":[1,8475],"2-30":[2,2969],"2-32":[2,7875],"2-34":[1,564],"2-35":[1,46],"2-36":[1,8563],"2-37":[2,5552],"3-0":[1,10442],"3-1":[1,3876],"3-7":[2,13337],"3-9":[1,564],"3-10":[2,2969],"3-12":[1,10384],"3-13":[1,12772],"3-17":[1,1],"3-18":[1,6427],"3-19":[1,8292],"3-20":[1,7469],"3-21":[2,9910],"3-23":[1,3336]},"v":{"0-6":"berh boh bueh","0-21":"giú","0-33":"bueh","0-35":"khìr khù","0-45":"tio̍h tiō to̍h","0-52":"lír lú","0-59":"tio̍h tiō to̍h","0-60":"berh boh bueh","0-70":"tio̍h tiō to̍h","1-9":"berh boh bueh","1-10":"khìr khù","1-21":"tīr tū tǐr","1-30":"tio̍h tiō to̍h","1-31":"bôr","1-49":"ah iah iá á","1-53":"lír lú","1-54":"tio̍h tiō to̍h","2-24":"hǒo","2-29":"therè thuè","2-34":"hǒo","2-36":"bôr","3-9":"hǒo","3-19":"tio̍h tiō to̍h","3-20":"berh boh bueh"}},{"r":["sè hàn ê sî guán tau tuà tī khe pinn ta̍k pái thiann tio̍h hòng sàng kóng hong thai beh lâi a pah tō khai sí bô îng i sian pê khí khì tshù tíng iōng soh á kā tshù tíng pa̍k hōo ân koh the̍h pang á kā thang á tìng hōo hó a bú tō kuánn kín khì bé tshài in uī hong thai liáu āu tshài kè it tīng ē khí","hit tang tsūn guá m̄ tsai iánn thang kiann tian tò kám kak tsin sim sik in uī thîng tiān ê sî tsi̍t ke hué á ē tiám la̍h tsik uî tī toh á pinn thiann a kong kóng kòo sū guā kháu ê hong jú thàu a kong ê siann tō jú tuā","ū tsi̍t nî khe tsuí im ji̍p lâi tshù lāi im kàu kha thâu u hiah kuân a pah sing āinn a kong khì lâu tíng tsiah tńg lâi phō guá hit mê guá khuànn tio̍h a pah ê tshiú lóng leh tshuah tsiah tsai iánn i mā ē kiann","tsit má guá ka kī tsò lāu pē ah hong thai beh lâi ê sî guá mā ē pê khí khì tshù tíng gín á tshiò guá siunn kuè huân ló guá kan na tshiò tshiò bô ìn i"],"w":{"0-0":[3,0],"0-3":[1,6006],"0-4":[1,3401],"0-5":[1,6917],"0-6":[1,12616],"0-7":[1,2858],"0-8":[1,9642],"0-10":[2,7994],"0-12":[2,13241],"0-14":[2,4083],"0-17":[2,5658],"0-19":[1,7469],"0-20":[1,3529],"0-21":[2,4558],"0-23":[1,8292],"0-26":[2,8648],"0-28":[1,2047],"0-30":[1,4321],"0-31":[2,0],"0-33":[2,5837],"0-36":[2,6492],"0-38":[1,2099],"0-39":[2,5837],"0-41":[1,11830],"0-42":[1,564],"0-43":[1,8831],"0-44":[1,10906],"0-45":[1,8359],"0-46":[2,4203],"0-48":[1,2099],"0-49":[2,8777],"0-51":[1,6788],"0-52":[1,564],"0-54":[2,4524],"0-56":[1,8292],"0-57":[2,10846],"0-59":[1,1395],"0-61":[1,8930],"0-62":[2,2195],"0-64":[2,5658],"0-66":[2,113],"0-68":[1,8930],"0-70":[2,18],"0-72":[1,9565],"0-73":[1,6671],"1-0":[3,14085],"1-4":[3,979],"1-9":[2,12931],"1-11":[2,9471],"1-13":[2,6383],"1-16":[2,2195],"1-18":[2,6987],"1-20":[1,4370],"1-21":[1,6006],"1-22":[4,25],"1-26":[1,9565],"1-27":[1,12451],"1-28":[2,13128],"1-30":[1,8248],"1-31":[1,2858],"1-32":[2,6101],"1-36":[2,4508],"1-39":[2,5012],"1-41":[2,1424],"1-43":[1,4370],"1-44":[1,5567],"1-45":[1,9425],"1-47":[2,4508],"1-49":[1,4370],"1-51":[1,8292],"1-52":[1,9425],"2-1":[1,1],"2-3":[1,9642],"2-5":[1,7509],"2-6":[2,14579],"2-8":[2,5808],"2-10":[1,7509],"2-11":[1,3592],"2-12":[3,10132],"2-15":[1,10152],"2-17":[2,4558],"2-20":[1,6915],"2-21":[2,4508],"2-23":[1,1395],"2-24":[2,11173],"2-26":[1,207],"2-27":[2,12630],"2-31":[1,3876],"2-32":[1,10534],"2-36":[2,4558],"2-38":[1,4370],"2-40":[1,12772],"2-41":[1,4770],"2-43":[1,207],"2-44":[2,4408],"2-46":[1,2047],"2-47":[1,10384],"2-48":[1,9565],"3-0":[2,7957],"3-3":[2,5899],"3-5":[1,6913],"3-6":[2,2678],"3-8":[1,3336],"3-9":[2,5658],"3-11":[1,7469],"3-12":[1,3529],"3-13":[1,4370],"3-14":[1,6006],"3-16":[1,10384],"3-17":[1,9565],"3-18":[1,4321],"3-19":[2,0],"3-21":[2,5837],"3-23":[2,2142],"3-29":[2,9727],"3-32":[2,448],"3-36":[1,8563],"3-38":[1,2047]},"v":{"0-4":"gún","0-7":"tīr tū tǐr","0-8":"khere khue","0-19":"berh boh bueh","0-22":"pa pâ","0-23":"tio̍h tiō to̍h","0-42":"hǒo","0-45":"e̍h thue̍h","0-52":"hǒo","0-55":"bó","0-56":"tio̍h tiō to̍h","0-59":"khìr khù","0-72":"erē uē","1-26":"erē uē","1-31":"tīr tū tǐr","1-51":"tio̍h tiō to̍h","2-3":"khere khue","2-14":"hu","2-18":"pa pâ","2-23":"khìr khù","2-32":"mî","2-37":"pa pâ","2-48":"erē uē","3-4":"tī","3-5":"tserè tsuè tsòr","3-11":"berh boh bueh","3-17":"erē uē","3-33":"ta tann","3-36":"bôr"}},{"r":["khah tsá bô piān lī siong tiàm ta̍k ê tsng thâu lóng ū tsi̍t king kám á tiàm tiàm bīn bô tuā m̄ koh thn̂g á tāu iû iâm phōo á ta̍k hāng to ū","tī kám á tiàm bé mi̍h kiānn bô it tīng ài tsah hiān kim thâu ke ē the̍h tsi̍t pún phōo á kā lâng kheh khiàm ê tsînn siá khí lâi tán lâng kheh niá sin suí tsiah tsò tsi̍t pái hîng tse hō tsò sia siàu thâu ke kánn hōo lâng sia sī in uī ta̍k ke lóng si̍k sāi tsai iánn tuì hong sī siánn mih khuán lâng","kám á tiàm mā sī tsng lāi siau sit siōng tsē ê sóo tsāi siánn lâng beh tshuā sin pū siánn lâng ê kiánn khó tiâu tāi ha̍k khì kám á tiàm tsē tsi̍t ē tō tsai","tsit má piān lī siong tiàm jī tsa̍p sì tiám tsing lóng khui koh ē tàng la̍p suè kim kià mi̍h kiānn khak si̍t tsin lī piān m̄ koh tiàm uân uānn lâi uānn khì lâng kheh bé liáu tō tsáu hán tit ū lâng ē thîng lo̍h lâi khai káng ū lâng kóng lán tit tio̍h lī piān suah phah bô khì lâng kah lâng ê kám tsîng"],"w":{"0-0":[2,10179],"0-2":[1,8563],"0-5":[2,7039],"0-7":[2,7908],"0-9":[2,2413],"0-11":[1,12772],"0-13":[1,1],"0-16":[1,1300],"0-17":[1,3821],"0-18":[2,3840],"0-20":[1,8563],"0-22":[2,1114],"0-24":[2,14486],"0-26":[2,3432],"0-28":[1,13354],"0-29":[2,12819],"0-31":[2,14605],"1-0":[1,2858],"1-2":[1,1300],"1-3":[1,3821],"1-5":[2,4343],"1-7":[3,8573],"1-10":[1,9427],"1-12":[2,7596],"1-14":[2,12062],"1-16":[1,9565],"1-17":[1,8359],"1-18":[1,1],"1-20":[2,12819],"1-22":[1,2099],"1-23":[2,112],"1-25":[1,806],"1-26":[1,4370],"1-28":[1,11005],"1-29":[2,6716],"1-32":[2,112],"1-35":[2,12351],"1-37":[1,207],"1-38":[1,6913],"1-39":[1,1],"1-40":[1,12482],"1-42":[1,7898],"1-43":[2,9983],"1-45":[2,10847],"1-47":[2,12062],"1-50":[1,564],"1-51":[1,46],"1-52":[1,10823],"1-53":[1,4997],"1-54":[2,2195],"1-56":[2,7947],"1-58":[1,12772],"1-59":[2,11194],"1-61":[2,4408],"1-63":[1,10442],"1-65":[1,4997],"1-66":[2,7101],"1-69":[1,46],"2-1":[1,1300],"2-2":[1,3821],"2-3":[2,10391],"2-5":[1,2289],"2-7":[2,6271],"2-9":[2,542],"2-11":[1,4370],"2-12":[2,4001],"2-14":[2,7082],"2-16":[1,7469],"2-17":[3,7117],"2-20":[2,7082],"2-22":[1,4370],"2-23":[1,2124],"2-24":[1,2591],"2-26":[2,527],"2-28":[1,1395],"2-30":[1,1300],"2-31":[1,3821],"2-33":[2,4],"2-35":[1,8292],"3-0":[2,7957],"3-4":[2,7039],"3-6":[1,44],"3-9":[2,12472],"3-11":[1,12772],"3-13":[1,10906],"3-14":[2,9616],"3-16":[2,6453],"3-18":[1,4490],"3-20":[2,4343],"3-22":[2,11266],"3-24":[1,6374],"3-25":[2,2988],"3-27":[2,1114],"3-29":[2,3842],"3-31":[1,8406],"3-32":[1,3529],"3-33":[1,8406],"3-34":[1,1395],"3-35":[2,112],"3-38":[1,43],"3-39":[1,8292],"3-41":[2,3370],"3-44":[1,46],"3-45":[1,9565],"3-46":[1,6914],"3-47":[2,9912],"3-49":[2,9208],"3-52":[1,46],"3-54":[1,4776],"3-57":[2,2988],"3-60":[3,4104],"3-63":[1,46],"3-65":[1,46],"3-66":[1,4370],"3-67":[2,9453]},"v":{"0-2":"bôr","0-20":"bôr","0-23":"kò kù","0-29":"pho̍k","1-0":"tīr tū tǐr","1-16":"erē uē","1-17":"e̍h thue̍h","1-20":"pho̍k","1-38":"tserè tsuè tsòr","1-40":"páinn","1-50":"hǒo","1-67":"mi̍h","2-16":"berh boh bueh","2-23":"kánn","2-24":"khónn khór","2-26":"tuā","2-27":"o̍h","2-28":"khìr khù","2-35":"tio̍h tiō to̍h","3-28":"kò kù","3-30":"guân","3-34":"khìr khù","3-39":"tio̍h tiō to̍h","3-45":"erē uē"}},{"r":["a hiông ta̍k kang hā pan tńg lâi thâu tsi̍t hāng tāi tsì tō sī the̍h tshiú ki á tshut lâi khuànn liân tsia̍h pn̄g to m̄ pàng kiánn kā i kóng uē i tshuì kóng hó ba̍k tsiu iáu sī khuànn tshiú ki á","ū tsi̍t kang ha̍k hāu ê lāu su khà tiān uē lâi kóng kiánn siá tsi̍t phinn tsok bûn tê bo̍k sī guá ê guān bōng kiánn siá kóng guá siūnn beh piàn tsò tsi̍t ki tshiú ki á án ne a pah tō ē ta̍k kang khuànn guá tshut mn̂g ē tsah guá beh khùn ê sî mā ē kā guá khǹg tī tsím thâu pinn","a hiông thiann liáu kui ê lâng gōng khì ba̍k khoo mā âng khí lâi hit àm i bé tsi̍t ê nâ á khǹg tī mn̂g pinn kui tīng ta̍k ke ji̍p mn̂g tō ài kā tshiú ki á khǹg ji̍p khì tsia̍h pá pn̄g tsiah ē sái the̍h","thâu kuí kang a hiông ê tshiú ná tshiūnn bô tè khǹg put sî siūnn beh kiânn khì mn̂g pinn kuè tsi̍t kò gue̍h i huat hiān kiánn ê uē jú lâi jú tsē liân ha̍k hāu tó tsi̍t ê tông ha̍k ài tsia̍h tshài thâu kué i to tsai a hiông kóng guân lâi m̄ sī kiánn bô ài kóng uē sī guá bô leh thiann"],"w":{"0-2":[2,14301],"0-5":[1,6334],"0-6":[2,12630],"0-9":[1,1],"0-10":[1,9219],"0-11":[2,1370],"0-13":[2,8305],"0-15":[1,8359],"0-16":[3,1161],"0-19":[2,1479],"0-26":[1,809],"0-28":[1,2124],"0-29":[1,2099],"0-30":[1,2047],"0-31":[2,12399],"0-33":[1,2047],"0-34":[1,8174],"0-35":[2,12378],"0-37":[2,1975],"0-39":[2,8617],"0-42":[3,1161],"1-1":[1,1],"1-3":[2,11622],"1-5":[1,4370],"1-6":[2,2699],"1-8":[3,10556],"1-11":[1,3529],"1-13":[1,2124],"1-14":[1,11005],"1-15":[1,1],"1-17":[2,2884],"1-19":[2,12751],"1-21":[1,4997],"1-23":[1,4370],"1-24":[2,12934],"1-26":[1,2124],"1-27":[1,11005],"1-30":[2,14370],"1-33":[1,6913],"1-34":[1,1],"1-36":[3,1161],"1-39":[2,5014],"1-41":[2,4558],"1-43":[1,8292],"1-44":[1,9565],"1-45":[2,14301],"1-49":[2,1490],"1-51":[1,9565],"1-54":[1,7469],"1-55":[1,8764],"1-56":[1,4370],"1-57":[1,6006],"1-58":[1,10384],"1-59":[1,9565],"1-60":[1,2099],"1-62":[1,3017],"1-63":[1,2858],"2-3":[1,43],"2-4":[2,7850],"2-6":[1,46],"2-7":[1,13412],"2-8":[1,1395],"2-9":[2,1996],"2-11":[1,10384],"2-13":[2,6716],"2-15":[1,3876],"2-16":[1,9564],"2-17":[1,2047],"2-19":[1,1],"2-20":[1,171],"2-21":[2,12990],"2-23":[1,3017],"2-24":[1,2858],"2-27":[2,7862],"2-29":[2,7947],"2-31":[2,111],"2-33":[1,8292],"2-34":[1,9427],"2-35":[1,2099],"2-36":[3,1161],"2-39":[1,3017],"2-40":[2,14578],"2-42":[2,14597],"2-45":[2,466],"2-48":[1,8359],"3-1":[2,8326],"3-5":[1,4370],"3-7":[2,5484],"3-9":[1,8563],"3-11":[1,3017],"3-12":[2,699],"3-14":[2,14370],"3-16":[2,14030],"3-21":[1,1],"3-22":[1,5693],"3-24":[1,2047],"3-25":[2,8734],"3-27":[1,2124],"3-28":[1,4370],"3-29":[1,10051],"3-30":[1,9425],"3-31":[1,3529],"3-32":[1,9425],"3-33":[1,12204],"3-35":[2,11622],"3-37":[3,2875],"3-40":[2,2248],"3-42":[1,9427],"3-43":[2,5643],"3-46":[1,10694],"3-47":[1,2047],"3-54":[1,3529],"3-55":[2,990],"3-57":[1,2124],"3-58":[2,8650],"3-60":[2,12399],"3-62":[1,4997],"3-64":[1,8563],"3-65":[1,4770]},"v":{"0-13":"tiō tsiū","0-15":"e̍h thue̍h","0-28":"kánn","0-39":"ah iah iá á","1-13":"kánn","1-26":"kánn","1-31":"bueh","1-33":"tserè tsuè tsòr","1-42":"pa pâ","1-43":"tio̍h tiō to̍h","1-44":"erē uē","1-51":"erē uē","1-54":"berh boh bueh","1-59":"erē uē","1-63":"tīr tū tǐr","2-8":"khìr khù","2-24":"tīr tū tǐr","2-33":"tio̍h tiō to̍h","2-48":"e̍h thue̍h","3-9":"bôr","3-15":"bueh","3-27":"kánn","3-33":"tserē tsuē tsuě","3-41":"o̍h","3-46":"ké kér","3-57":"kánn","3-64":"bôr"}}];
+const SITE='https://sutian.moe.edu.tw',AU=SITE+'/media/senn/mp3/imtong/';
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[\x26\x3c\x3e\x22]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const au=new Audio();let auDone=null;
+au.addEventListener('ended',()=>{const f=auDone;auDone=null;f&&f(true)});
+au.addEventListener('error',()=>{if(!au.getAttribute('src'))return;const f=auDone;auDone=null;toast('聲音讀不到，請檢查網路後再按一次');f&&f(false)});
+function play(src,cb){auDone=cb||null;au.src=src;const p=au.play();if(p&&p.catch)p.catch(()=>{})}
+function stop(){auDone=null;au.pause()}
+function toast(t){let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';e.setAttribute('role','status');e.style.cssText='position:fixed;left:18px;right:18px;bottom:96px;background:#2a1b36;color:#fff;padding:12px 16px;border-radius:14px;z-index:9;text-align:center';document.body.appendChild(e)}e.textContent=t;e.hidden=false;clearTimeout(e.x);e.x=setTimeout(()=>e.hidden=true,3000)}
+const ICO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+const MK={2:'\u0301',3:'\u0300',5:'\u0302',7:'\u0304',8:'\u030d',9:'\u030b'},KM={};Object.keys(MK).forEach(k=>KM[MK[k]]=+k);
+const TN={1:'第一聲 高平',2:'第二聲 往下掉',3:'第三聲 低',4:'第四聲 低短',5:'第五聲 往上揚',7:'第七聲 中平',8:'第八聲 高短',9:'第九聲'};
+const nfc=s=>s.normalize('NFC');
+function parse(s){let t=0,b='';for(const c of s.toLowerCase().normalize('NFD')){if(KM[c])t=KM[c];else if(!/[\u0300-\u036f]/.test(c))b+=c}if(!t)t=/[ptkh]$/.test(b)?4:1;return {b,t}}
+const aid=i=>AU+'subak/'+Math.floor(i/1000)+'/'+i+'.mp3';
+const bindE=()=>document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>play(aid(+b.dataset.id)));
+const isH=c=>/[\u3400-\u9fff\u{20000}-\u{3ffff}]/u.test(c);
+/* 虛詞在句子裡常弱讀，只看大致的音，不管聲調 */
+const FW={阮:'guan gun un uan',我:'gua ua',就:'to tio tsiu tioh toh',甲:'kah ka kap',佮:'kah ka kap',到:'kau kah ka',的:'e',是:'si',佇:'ti',袂:'be bue',會:'e ue',才:'tsiah tsia',著:'tioh tio',去:'khi',來:'lai',矣:'ah a',啦:'lah la',嘛:'ma',伊:'i',閣:'koh ko',咧:'leh teh le te',予:'hoo ho',落:'loh lo lueh',起:'khi'};
+const cano=b=>b.replace(/^j/,'l').replace(/er|ere/,'e').replace('ue','e').replace('ir','i').replace('enn','inn').replace('ionn','iunn');
+const sand=p=>/[ptk]$/.test(p.b)?{4:[8],8:[4,3]}[p.t]||[]:/h$/.test(p.b)?{4:[2,1],8:[3,4]}[p.t]||[]:{1:[7],2:[1],3:[2],5:[7,3],7:[3]}[p.t]||[];
+function heard(tr){const o=[];tr.forEach(l=>{const s=l[0].toLowerCase().normalize('NFD').replace(/o\u0358/g,'oo').replace(/\u207f/g,'nn').replace(/\bch/g,'ts').replace(/[–—]/g,'--');
+  for(const m of s.matchAll(/(--)?([a-z\u0300-\u036f]+)(\s*[(（][?？][)）])?/g)){const p=parse(m[2]);if(/^(eh|en|hm+|um|uh)$/.test(p.b))continue;o.push({s:nfc(m[2]),...p,lt:!!m[1],u:!!m[3]})}});return o}
+/* 0 一樣、1 只有聲調不同、2 音不同 */
+function cmp(r,h){if(FW[r.c]&&FW[r.c].split(' ').includes(h.b)&&(r.c!=='落'||h.t!==5))return 0;
+  const A=[r,...r.v];let best=2;for(const a of A){const same=a.b===h.b||cano(a.b)===cano(h.b);
+    if(same){if(a.t===h.t||h.lt||sand(a).includes(h.t))return 0;best=1}else if(/h$/.test(a.b)&&cano(a.b.slice(0,-1))===cano(h.b)&&sand(a).includes(h.t))return 0}
+  return best}
+const near=(a,b)=>{const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let d=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,d+(a[i-1]===b[j-1]?0:1));d=t}}return m[b.length]/Math.max(a.length,b.length)};
+function refs(i){const o=[];RD.A[i].p.forEach((p,pi)=>{const r=SP[i].r[pi].split(' ');[...p].filter(isH).forEach((c,k)=>o.push({c,pi,i:k,s:r[k],...parse(r[k]),v:(SP[i].v[pi+'-'+k]||'').split(' ').filter(Boolean).map(parse)}))});return o}
+function compare(i,tr){const R=refs(i),H=heard(tr),n=R.length,m=H.length,D=[],G=[],B=[],E=[];
+  /* 漏字：開頭罰得重、接著漏罰得輕，跳行或只唸半篇才會是完整一段，不會切得很碎 */
+  for(let a=0;a<=n;a++){D.push(new Float32Array(m+1));G.push(new Float32Array(m+1).fill(1e6));B.push(new Uint8Array(m+1));E.push(new Uint8Array(m+1));for(let b=0;b<=m;b++){if(!a){D[a][b]=b*.8;B[a][b]=2;continue}
+    const o=D[a-1][b]+.9,g=G[a-1][b]+.3;G[a][b]=Math.min(o,g);E[a][b]=g<o?1:0;let x=1e6,z=1e6;
+    if(b){const k=cmp(R[a-1],H[b-1]);x=D[a-1][b-1]+(k===0?0:k===1?.25:.5+near(R[a-1].b,H[b-1].b)*.9);z=D[a][b-1]+.8}
+    const y=G[a][b];D[a][b]=Math.min(x,y,z);B[a][b]=x<=y&&x<=z?0:y<=z?1:2}}
+  let a=n,b=m,st=0;const ex=[];while(a||b){const w=st?1:B[a][b];if(w===0){a--;b--;R[a].h=H[b];R[a].k=cmp(R[a],H[b])}else if(w===1){st=E[a][b];a--;R[a].k=3}else{b--;ex.push([a,H[b]])}}
+  const items=[],W=SP[i].w,done=new Set();
+  R.forEach((r,x)=>{if(!r.k||done.has(x))return;
+    if(r.k===3){let y=x;while(y+1<n&&R[y+1].k===3)y++;if(y-x>=5){for(let z=x;z<=y;z++)done.add(z);items.push({x,y,gap:1});return}}
+    let s=x,l=1,id=0;
+    for(let q=0;q<6&&x-q>=0&&R[x-q].pi===r.pi;q++){const e=W[r.pi+'-'+R[x-q].i];if(e&&e[0]>q){s=x-q;l=e[0];id=e[1];break}}
+    for(let z=s;z<s+l;z++)done.add(z);items.push({x:s,y:s+l-1,id})});
+  ex.reverse().forEach(e=>{const it=items.find(t=>!t.gap&&e[0]>t.x&&e[0]<=t.y);if(it)(it.ex=it.ex||[]).push(e);else items.push({x:e[0],add:e[1]})});
+  items.sort((p,q)=>p.x-q.x);const good=R.filter(r=>r.k===0).length;return {R,items,good,n,bad:m<5||good/n<.35&&good/Math.max(m,1)<.5}}
+function why(r){const p=r.h,q=r;if(!p)return '這個字沒聽到。';
+  if(/nn$/.test(q.b)&&p.b===q.b.slice(0,-2))return '鼻音沒出來：「'+q.s+'」的氣要從鼻子出來。';
+  const e=(q.b.match(/[ptkh]$/)||[''])[0];if(e&&!/[ptkh]$/.test(p.b)&&near(p.b,q.b)<.6)return '「'+q.s+'」要短短停住：'+({p:'最後嘴唇閉起來',t:'最後舌尖頂住上排牙齒後面',k:'最後舌根頂住',h:'喉嚨馬上收住'})[e]+'。';
+  const de=b=>b.replace(/^(tsh|ph|th|kh)/,x=>x.slice(0,-1));if(p.b!==q.b&&de(p.b)===de(q.b))return '「'+q.s+'」'+(de(q.b)!==q.b?'要噴氣，手放嘴巴前面會感覺到風。':'不要噴氣。');
+  if(r.k===1)return '音對，聲調聽起來不一樣。單獨唸是'+TN[q.t]+'。';return ''}
+function artH(i,C){const py=AR&&AR.py,cl={};if(C)C.items.forEach(t=>{if(!t.add)for(let z=t.x;z<=t.y;z++)cl[z]=C.R[z].k===3?'bm':t.gap?'bm':C.R[z].k===2?'bx':C.R[z].k===1?'bt':''});
+  let g=0;return '<div class="art tw'+(py?' py':'')+'">'+RD.A[i].p.map((p,pi)=>{const r=SP[i].r[pi].split(' '),W=SP[i].w;let k=0,end=-1,h='';for(const c of p){if(!isH(c)){if(end>=0&&k>=end){h+='</span>';end=-1}h+=esc(c);continue}
+      if(end>=0&&k>=end){h+='</span>';end=-1}const e=W[pi+'-'+k];if(end<0&&e&&e[1]){h+='<span class="wd" role="button" tabindex="0" data-id="'+e[1]+'">';end=k+e[0]}
+      const x=cl[g]?'<span class="'+cl[g]+'">'+c+'</span>':c;h+=py?'<ruby>'+x+'<rt>'+r[k]+'</rt></ruby>':x;k++;g++}
+    return '<p>'+h+(end>=0?'</span>':'')+'</p>'}).join('')+'</div>'}
+function itemH(C,t,a){const R=C.R;if(t.gap){return '<div><span><b>從「'+esc(R[t.x].c+(R[t.x+1]||{c:''}).c)+'」到「'+esc(R[t.y-1].c+R[t.y].c)+'」</b><small>'+(t.y===C.n-1?'後面這一段沒有聽到，可能沒唸完。':'這一段沒有聽到，是不是跳行了？')+'</small></span></div>'}
+  if(t.add)return '<div><span><b>多了一個音 '+esc(t.add.s)+'</b><small>在「'+esc((R[t.x-1]||{c:''}).c)+'」後面，原文沒有。</small></span></div>';
+  const q=R.slice(t.x,t.y+1),h=[];q.forEach((r,z)=>{(t.ex||[]).filter(e=>e[0]===t.x+z).forEach(e=>h.push(e[1].s));if(r.h)h.push(r.h.s)});const u=q.some(r=>r.h&&r.h.u),w=q.filter(r=>r.k===2).length>1?['整個詞聽起來不一樣。']:q.every(r=>r.k===3)?[q.length>1?'這個詞沒聽到。':'這個字沒聽到。']:[...new Set(q.filter(r=>r.k).map(why).filter(Boolean))];
+  return '<div><span><b>'+esc(q.map(r=>r.c).join(''))+' <span style="color:var(--tshai)">'+esc(q.map(r=>r.s).join('-'))+'</span></b><small>'+(h.length?'聽起來像 <span class="tw" style="font-size:18px;color:var(--lian)">'+esc(h.join('-'))+'</span>'+(u?'（不太清楚）':'')+'<br>':'')+w.map(esc).join('<br>')+'</small></span>'+(t.id?'<button class="play s" style="flex:none;padding:8px 16px;margin:0" data-id="'+t.id+'" aria-label="聽「'+esc(q.map(r=>r.c).join(''))+'」">'+ICO+'聽</button>':'')+'</div>'}
+let WL=null;
+async function wake(on){try{if(on){if(!WL)WL=await navigator.wakeLock.request('screen');WL.onrelease=()=>{WL=null}}else if(WL){const x=WL;WL=null;await x.release()}}catch(e){WL=null}return !!WL}
+
+/* 網址 # 後面：a 第幾篇、u 後台編號、t 通行碼。# 後面的字不會送到 GitHub */
+const Q=new URLSearchParams(location.hash.slice(1)),I=Math.floor(+Q.get('a'))||0,OK=/^[\w-]{20,120}$/.test(Q.get('u')||'')&&/^\w{20,80}$/.test(Q.get('t')||'')&&RD.A[I];
+const API='https://script.google.com/macros/s/'+Q.get('u')+'/exec',MAX=180;
+let AR={i:I,py:false},cur=null,err='',R=null,wav=null,mine=null,tm1=null,st='idle',sid='';
+/* st：idle 可以錄、ask 等麥克風、rec 錄音中、send 送出中、wait 排隊、run 聽寫中 */
+async function api(o){const c=new AbortController(),k=setTimeout(()=>c.abort(),90000);try{const r=await fetch(API,{method:'POST',body:JSON.stringify({rec:Q.get('t'),...o}),signal:c.signal});return await r.json()}finally{clearTimeout(k)}}
+const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const session=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}};
+function draw(){const C=cur?compare(I,cur.tr):null,a=RD.A[I],y=scrollY;
+  let h=(history.length>1?'<button id="bk" style="border:0;background:none;padding:10px 0;color:var(--kio2)">回練習</button>':'')+'<h1 class="tw">'+esc(a.t)+'</h1>';
+  if(C)h+='<div class="res" style="box-shadow:inset 0 0 0 2px var(--kio2)" role="status"><h3>'+(C.bad?'這段錄音和文章對不起來':C.items.length?'有 '+C.items.length+' 個地方聽起來不一樣':'整篇聽起來都和原文一樣')+'</h3><p class="mut" style="margin:0">'+(C.bad?'可能只唸了一小段，或聲音太小。請再錄一次。':'AI 也會聽錯，當參考就好，這不是考試分數。')+'</p></div>';
+  h+='<p class="mut">點文章裡的詞，可以聽辭典的發音。</p>'+artH(I,C&&!C.bad?C:null)+'<button class="btn" id="py" style="margin-top:10px" aria-pressed="'+AR.py+'">'+(AR.py?'收起拼音':'看每個字的拼音')+'</button>';
+  if(C&&!C.bad&&C.items.length)h+='<p class="mut" style="margin-top:12px"><span class="bx">紅底</span> 音不一樣　<span class="bt">黃底</span> 只有聲調不一樣　<span class="bm">劃掉</span> 沒聽到</p><h2>這幾個地方再聽一次</h2><div class="list">'+C.items.map((t,n)=>itemH(C,t,n)).join('')+'</div>';
+  if(mine)h+='<h2>聽自己的錄音</h2><audio controls src="'+mine+'"></audio><p class="mut">只留在這一頁，關掉就沒有了。</p>';
+  if(cur)h+='<details><summary>AI 聽到的全文</summary>'+cur.tr.map(l=>'<p style="margin-bottom:8px"><span class="tw" style="font-size:20px">'+esc(l[1])+'</span><br><span style="color:var(--kio2)">'+esc(l[0])+'</span></p>').join('')+'</details>';
+  h+='<p class="src" style="margin-top:20px">錄音會傳給 Google 的免費 AI 聽寫，Google 可能拿來改進產品。請只唸文章，不要講家裡的事。發音出處：教育部《臺灣台語常用詞辭典》。</p>';
+  $('#m').innerHTML=h;scrollTo(0,y);bindE();
+  document.querySelectorAll('.art .wd,.list [data-id]').forEach(b=>{b.onclick=()=>{if(st==='rec'||st==='ask')return;play(aid(+b.dataset.id))};if(b.matches('.wd'))b.onkeydown=e=>{if(e.key==='Enter')b.click()}});
+  const k=$('#bk');if(k)k.onclick=()=>{if(st==='idle'||confirm('錄音還沒處理完，要離開嗎？'))history.back()};$('#py').onclick=()=>{AR.py=!AR.py;draw()}}
+function bar(){let h='';
+  if(!OK)h='<p>這一頁要從「台語認證小幫手」打開：練習 > 朗讀 > 選一篇 > 開始錄音。</p>';
+  else if(st==='idle')h=(err?'<div class="alert" role="alert" style="margin:0 0 10px">'+esc(err)+'</div>':'')+(wav&&err?'<button class="btn" id="ag" style="margin-bottom:8px">再送一次，不用重錄</button>':'')+'<button class="btn go" id="go"><span class="dot"></span>'+(cur||mine?'再錄一次':'開始錄音')+'</button>';
+  else if(st==='ask')h='<p>請按「允許」使用麥克風</p><button class="btn go" disabled>準備中…</button>';
+  else if(st==='rec')h='<p>錄音中 <b id="sec">0:00</b></p><div class="lv"><i id="lv"></i></div><div class="row"><button class="btn" id="no" style="flex:1">取消</button><button class="btn stop" id="ok" style="flex:2">唸完了，送出</button></div>';
+  else h='<p role="status" style="margin:0"><b style="font-weight:400;font-size:19px" class="tw">'+({send:'送出中…',wait:'Google 現在很忙，正在排隊',run:'正在聽你的錄音'})[st]+'</b><br><span class="mut">'+({send:'請不要關掉這一頁。',wait:'這一頁開著就會自動再送，不用重錄。',run:'大約 1～2 分鐘，聽完會自動出現結果。'})[st]+'</span></p>';
+  $('#rc').innerHTML=h;const on=(s,f)=>{const e=$(s);if(e)e.onclick=f};on('#go',rec);on('#ok',()=>end(true));on('#no',()=>end(false));on('#ag',()=>send(true))}
+function to(s,e){st=s;err=e||'';bar()}
+async function rec(){stop();document.querySelectorAll('audio').forEach(a=>a.pause());
+  if(!navigator.mediaDevices||!window.MediaRecorder)return to('idle','這個畫面不能錄音。請用 Safari 打開小幫手再試。');
+  to('ask');let s;session('play-and-record');
+  try{s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}})}
+  catch(e){session('playback');return to('idle',e.name==='NotAllowedError'?'沒有允許麥克風。請重新整理這一頁，再按一次「開始錄音」，跳出詢問時按「允許」。':e.name==='NotFoundError'?'找不到麥克風。':'麥克風打不開，請關掉其他正在用麥克風的程式再試。')}
+  let m;try{m=new MediaRecorder(s,{audioBitsPerSecond:96000})}catch(e){s.getTracks().forEach(t=>t.stop());session('playback');return to('idle','這個畫面不能錄音。請用 Safari 打開小幫手再試。')}
+  const me={s,m,d:[],t:Date.now(),send:true,away:false};R=me;m.ondataavailable=e=>{if(e.data&&e.data.size)me.d.push(e.data)};m.onstop=()=>fin(me);s.getTracks()[0].onended=()=>end(true);
+  m.start(1000);to('rec');wake(true);meter(me);
+  me.k=setInterval(()=>{const t=(Date.now()-me.t)/1000,e=$('#sec');if(e)e.textContent=mmss(t)+(t>MAX-20?'，最長 '+mmss(MAX):'');if(t>=MAX)end(true)},250)}
+function meter(me){try{const C=window.AudioContext||window.webkitAudioContext;me.c=new C();me.c.resume();const n=me.c.createAnalyser(),b=new Uint8Array(512);n.fftSize=512;me.c.createMediaStreamSource(me.s).connect(n);
+  const f=()=>{if(R!==me||st!=='rec')return;n.getByteTimeDomainData(b);let p=0;for(const x of b)p=Math.max(p,Math.abs(x-128));const e=$('#lv');if(e)e.style.width=Math.min(100,p*1.6)+'%';requestAnimationFrame(f)};f()}catch(e){}}
+function end(ok){const me=R;if(!me||me.over)return;me.over=true;me.send=ok;clearInterval(me.k);if(me.m.state!=='inactive')me.m.stop();else fin(me)}
+async function fin(me){if(me.fin)return;me.fin=true;clearInterval(me.k);const sec=(Date.now()-me.t)/1000;me.s.getTracks().forEach(t=>{t.onended=null;t.stop()});if(me.c)me.c.close().catch(()=>{});R=null;wake(false);session('playback');
+  if(!me.send)return to('idle');if(sec<4)return to('idle','太短了，請把文章從頭唸到尾。');if(!me.d.length)return to('idle','沒有錄到聲音，請再錄一次。');
+  const b=new Blob(me.d,{type:me.m.mimeType});if(mine)URL.revokeObjectURL(mine);mine=URL.createObjectURL(b);cur=null;draw();to('send');
+  try{wav=await toWav(b)}catch(e){wav=null;return to('idle','錄音檔讀不出來，請再錄一次。')}
+  if(wav.peak<.02){wav=null;return to('idle','幾乎沒有聲音。請靠近手機一點，再錄一次。')}
+  if(me.away)toast('剛剛離開過這個畫面，那段可能沒錄到');sid='';send(false)}
+/* 轉成 16k 單聲道 WAV：各種手機錄的格式不同，轉成同一種才穩 */
+async function toWav(b){const O=window.OfflineAudioContext||window.webkitOfflineAudioContext,c=new O(1,16000,16000),buf=await new Promise(async(y,n)=>{const p=c.decodeAudioData(await b.arrayBuffer(),y,n);if(p&&p.catch)p.catch(n)});
+  const n=buf.length,x=new Float32Array(n);for(let k=0;k<buf.numberOfChannels;k++){const d=buf.getChannelData(k);for(let j=0;j<n;j++)x[j]+=d[j]/buf.numberOfChannels}
+  let peak=0;for(const v of x)peak=Math.max(peak,Math.abs(v));const g=peak>.02?Math.min(8,.9/peak):1,v=new DataView(new ArrayBuffer(44+n*2)),s=(o,t)=>[...t].forEach((q,j)=>v.setUint8(o+j,q.charCodeAt(0))),r=buf.sampleRate;
+  s(0,'RIFF');v.setUint32(4,36+n*2,true);s(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,r,true);v.setUint32(28,r*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);s(36,'data');v.setUint32(40,n*2,true);
+  for(let j=0;j<n;j++)v.setInt16(44+j*2,Math.max(-1,Math.min(1,x[j]*g))*32767,true);
+  const u=await new Promise(y=>{const f=new FileReader();f.onload=()=>y(f.result);f.readAsDataURL(new Blob([v.buffer]))});return {data:u.slice(u.indexOf(',')+1),peak,sec:n/r}}
+/* 忙線：每 30 秒用同一份錄音再送，最多 20 分鐘 */
+async function send(fresh){clearTimeout(tm1);if(!wav)return;if(!sid||fresh){sid='w'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);send.t=Date.now()}if(!send.t)send.t=Date.now();to('send');let d;
+  try{d=await api({op:'send',id:sid,a:I,n:RD.A[I].t,data:wav.data})}catch(e){d={busy:true,net:true}}
+  if(d.ok){send.n=0;to('run');poll(Date.now());return}
+  if(!d.busy)return to('idle',d.err||'送不出去，請再試一次。');
+  if(d.net&&(send.n=(send.n||0)+1)>=3){send.n=0;return to('idle','連不上，請檢查網路。')}
+  if(Date.now()-send.t>1200000)return to('idle','Google 一直很忙，晚一點再送。');
+  to('wait');tm1=setTimeout(()=>send(false),d.net?8000:30000)}
+function poll(t0){clearTimeout(tm1);tm1=setTimeout(async()=>{let d=null;try{d=await api({op:'list',id:sid})}catch(e){}
+  if(d&&!d.ok&&!d.busy)return to('idle',d.err||'請再試一次。');const x=d&&d.item;
+  if(x&&x.st==='ok'){cur=x;to('idle');draw();scrollTo({top:0,behavior:'smooth'});return}
+  if(x&&x.st==='err'){if(x.again&&Date.now()-send.t<1200000){sid='w'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);to('wait');tm1=setTimeout(()=>send(false),30000);return}return to('idle',x.err)}
+  if(Date.now()-t0>1200000)return to('idle','等太久了，請再送一次。');poll(t0)},6000)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&R)R.away=true});
+addEventListener('beforeunload',e=>{if(st!=='idle')e.preventDefault()});
+addEventListener('hashchange',()=>location.reload());
+draw();bar();
+</script>
+</body>
+</html>
