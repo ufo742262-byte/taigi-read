@@ -164,7 +164,7 @@ const Q=new URLSearchParams(location.hash.slice(1)),I=Math.floor(+Q.get('a'))||0
 const API='https://script.google.com/macros/s/'+Q.get('u')+'/exec',MAX=180;
 let AR={i:I,py:false},cur=null,err='',R=null,wav=null,mine=null,tm1=null,st='idle';
 /* st：idle 可以錄、ask 等麥克風、rec 錄音中、send 送出中、wait 排隊、run 聽寫中 */
-async function api(o){const c=new AbortController(),k=setTimeout(()=>c.abort(),90000);try{const r=await fetch(API,{method:'POST',body:JSON.stringify({rec:Q.get('t'),...o}),signal:c.signal});return await r.json()}finally{clearTimeout(k)}}
+async function api(o){const c=new AbortController(),k=setTimeout(()=>c.abort(),150000);try{const r=await fetch(API,{method:'POST',body:JSON.stringify({rec:Q.get('t'),...o}),signal:c.signal});return await r.json()}finally{clearTimeout(k)}}
 const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const session=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}};
 function draw(){const C=cur?compare(I,cur.tr):null,a=RD.A[I],y=scrollY;
@@ -204,28 +204,39 @@ async function fin(me){if(me.fin)return;me.fin=true;clearInterval(me.k);const se
   try{wav=await toWav(b)}catch(e){wav=null;return to('idle','錄音檔讀不出來，請再錄一次。')}
   if(wav.peak<.02){wav=null;return to('idle','幾乎沒有聲音。請靠近手機一點，再錄一次。')}
   if(me.away)toast('剛剛離開過這個畫面，那段可能沒錄到');send()}
-/* 轉成 16k 單聲道 WAV：各種手機錄的格式不同，轉成同一種才穩 */
+/* 轉成 16k 單聲道：各種手機錄的格式不同，轉成同一種才穩 */
 async function toWav(b){const O=window.OfflineAudioContext||window.webkitOfflineAudioContext,c=new O(1,16000,16000),buf=await new Promise(async(y,n)=>{const p=c.decodeAudioData(await b.arrayBuffer(),y,n);if(p&&p.catch)p.catch(n)});
   const n=buf.length,x=new Float32Array(n);for(let k=0;k<buf.numberOfChannels;k++){const d=buf.getChannelData(k);for(let j=0;j<n;j++)x[j]+=d[j]/buf.numberOfChannels}
-  let peak=0;for(const v of x)peak=Math.max(peak,Math.abs(v));const g=peak>.02?Math.min(8,.9/peak):1,v=new DataView(new ArrayBuffer(44+n*2)),s=(o,t)=>[...t].forEach((q,j)=>v.setUint8(o+j,q.charCodeAt(0))),r=buf.sampleRate;
-  s(0,'RIFF');v.setUint32(4,36+n*2,true);s(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,r,true);v.setUint32(28,r*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);s(36,'data');v.setUint32(40,n*2,true);
-  for(let j=0;j<n;j++)v.setInt16(44+j*2,Math.max(-1,Math.min(1,x[j]*g))*32767,true);
-  const u=await new Promise(y=>{const f=new FileReader();f.onload=()=>y(f.result);f.readAsDataURL(new Blob([v.buffer]))});return {data:u.slice(u.indexOf(',')+1),peak,sec:n/r}}
-/* 送出。J：s 這次錄音、m 下一個要請的模型、ids 正在聽的、t0 開始時間。
-   一個模型忙就馬上換下一個；超過 70 秒沒結果就多請一個一起聽；三個都忙才等 30 秒。20 分鐘還不行就停 */
-const NM=3,LIM=1200000,nid=()=>'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);let J=null;
+  let peak=0;for(const v of x)peak=Math.max(peak,Math.abs(v));const g=peak>.02?Math.min(8,.9/peak):1,q=new Int16Array(n);for(let j=0;j<n;j++)q[j]=Math.max(-1,Math.min(1,x[j]*g))*32767;
+  const r=buf.sampleRate,u=await new Promise(y=>{const f=new FileReader();f.onload=()=>y(f.result);f.readAsDataURL(new Blob([flac(q,r)]))});return {data:u.slice(u.indexOf(',')+1),peak,sec:n/r}}
+/* 無損壓縮成 FLAC（固定預測＋Rice 編碼），檔案約剩一半，上傳快很多。單聲道 16 位元 */
+function flac(q,rate){const B=4096,n=q.length,out=new Uint8Array(n*5+2000);let p=0,acc=0,nb=0;
+  const c8=new Uint8Array(256),c16=new Uint16Array(256);for(let i=0;i<256;i++){let a=i,b=i<<8;for(let k=0;k<8;k++){a=a&128?a<<1^7:a<<1;b=b&32768?b<<1^0x8005:b<<1}c8[i]=a;c16[i]=b}
+  const put=(v,k)=>{while(k>0){const t=Math.min(k,8-nb);acc=acc<<t|(v>>>(k-t))&((1<<t)-1);nb+=t;k-=t;if(nb===8){out[p++]=acc;acc=0;nb=0}}},zero=k=>{while(k>=24){put(0,24);k-=24}put(0,k)},flush=()=>{if(nb)put(0,8-nb)};
+  [102,76,97,67,128,0,0,34].forEach(v=>put(v,8));put(B,16);put(B,16);put(0,24);put(0,24);put(rate,20);put(0,3);put(15,5);put(0,4);put(n>>>16,16);put(n&65535,16);for(let i=0;i<16;i++)put(0,8);
+  for(let f=0,s=0;s<n;f++,s+=B){const N=Math.min(B,n-s),st=p;put(0xfff8,16);put(7,4);put(0,4);put(0,4);put(4,3);put(0,1);
+    if(f<128)put(f,8);else if(f<2048){put(192|f>>6,8);put(128|f&63,8)}else{put(224|f>>12,8);put(128|f>>6&63,8);put(128|f&63,8)}put(N-1,16);
+    let c=0;for(let i=st;i<p;i++)c=c8[c^out[i]];put(c,8);
+    let o=0,R=null,best=1e15;for(let t=0;t<=3&&t<N;t++){const e=new Int32Array(N-t);let sum=0;for(let i=t;i<N;i++){const k=s+i,v=t===0?q[k]:t===1?q[k]-q[k-1]:t===2?q[k]-2*q[k-1]+q[k-2]:q[k]-3*q[k-1]+3*q[k-2]-q[k-3];e[i-t]=v;sum+=Math.abs(v)}if(sum<best){best=sum;o=t;R=e}}
+    put(0,1);put(8|o,6);put(0,1);for(let i=0;i<o;i++)put(q[s+i]&65535,16);
+    /* 每 256 個取樣一組，各自選 Rice 參數；最後一塊長度不齊就不分組 */
+    const po=N===B?4:0,np=1<<po,ps=N/np;put(0,2);put(po,4);let i=0;for(let g=0;g<np;g++){const E=(g+1)*ps-o;let m=0;for(let j=i;j<E;j++)m+=Math.abs(R[j]);const a=m*2/Math.max(1,E-i);let k=0;while(k<14&&(1<<k+1)<=a*.75)k++;put(k,4);
+      for(;i<E;i++){const z=R[i]>=0?R[i]*2:-R[i]*2-1;zero(z>>>k);put(1,1);if(k)put(z&(1<<k)-1,k)}}
+    flush();let d=0;for(let j=st;j<p;j++)d=(d<<8&65535)^c16[d>>8^out[j]];put(d,16)}
+  return out.slice(0,p)}
+/* 送出。J：s 這次錄音、ids 正在聽的、n 送過幾次、t0 開始時間。
+   後台一次請兩個模型聽，誰先聽完用誰；兩個都失敗就再送，超過 150 秒沒結果也再送一次。都不收才等 30 秒。20 分鐘還不行就停 */
+const LIM=1200000,nid=()=>'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);let J=null;
 function remember(){try{J&&J.ids.length?sessionStorage.setItem('J'+I,JSON.stringify(J)):sessionStorage.removeItem('J'+I)}catch(e){}}
 function stopJob(e){clearTimeout(tm1);J=null;remember();wake(false);to('idle',e)}
-async function send(){clearTimeout(tm1);if(!wav)return;J={s:nid(),m:0,ids:[],t0:Date.now(),fail:0,last:0};to('send');wake(true);await ask();}
-/* 請一個模型聽。成功回 true */
-async function ask(){const me=J;if(!me||!wav)return false;if(me.asking)return false;me.asking=true;let net=0,msg='',out=0;
-  try{for(let k=0;k<NM;k++){const id=nid(),m=me.m++%NM;let d;try{d=await api({op:'send',id,s:me.s,m,a:I,n:RD.A[I].t,data:wav.data})}catch(e){d={busy:true,net:true}}
-    if(J!==me)return false;if(d.ok){me.ids.push(id);me.last=Date.now();me.fail=0;remember();to('run');next(5000);return true}
-    if(!d.busy){stopJob(d.err||'送不出去，請再試一次。');return false}if(d.net){net++;break}msg=d.err||msg;if(/免費次數/.test(msg))out++}
-  }finally{me.asking=false}
-  if(net&&++me.fail>=3&&!me.ids.length){stopJob('連不上，請檢查網路。');return false}
-  if(out===NM&&!me.ids.length||Date.now()-me.t0>LIM){stopJob(out===NM?'今天的免費次數用完了，明天再練這個。':'Google 一直很忙，晚一點再送。');return false}
-  me.last=Date.now();if(me.ids.length)next(5000);else{to('wait');next(net?8000:30000)}return false}
+async function send(){clearTimeout(tm1);if(!wav)return;J={s:nid(),n:0,ids:[],t0:Date.now(),fail:0,last:0};to('send');wake(true);await ask()}
+async function ask(){const me=J;if(!me||!wav||me.asking)return;me.asking=true;if(!me.rid)me.rid=nid();let d;
+  try{d=await api({op:'send',id:me.rid,s:me.s,a:I,n:RD.A[I].t,data:wav.data})}catch(e){d={busy:true,net:true}}me.asking=false;if(J!==me)return;
+  if(d.ok){me.ids.push(...d.ids);me.rid='';me.n++;me.last=Date.now();me.fail=0;remember();to('run');return next(5000)}
+  if(!d.busy)return stopJob(d.err||'送不出去，請再試一次。');
+  if(!me.ids.length){if(d.net&&++me.fail>=3)return stopJob('連不上，請檢查網路。');if(d.full)return stopJob('今天的免費次數用完了，明天再練這個。')}
+  if(Date.now()-me.t0>LIM)return stopJob('Google 一直很忙，晚一點再送。');
+  me.last=Date.now();if(me.ids.length)next(5000);else{to('wait');next(d.net?3000:30000)}}
 function next(ms){clearTimeout(tm1);tm1=setTimeout(tick,ms)}
 async function tick(){const me=J;if(!me||me.busy)return;if(!me.ids.length){if(wav)return ask();return stopJob('沒有聽寫成功，請再錄一次。')}
   me.busy=true;let d=null;try{d=await api({op:'list',ids:me.ids})}catch(e){}finally{me.busy=false}if(J!==me)return;
@@ -234,7 +245,7 @@ async function tick(){const me=J;if(!me||me.busy)return;if(!me.ids.length){if(wa
     me.ids=me.ids.filter(i=>d.items.some(x=>x.id===i&&x.st==='run'));remember()}
   else if(d&&!d.busy)return stopJob(d.err||'請再試一次。');
   if(Date.now()-me.t0>LIM)return stopJob('等太久了，請再送一次。');
-  if(wav&&(!me.ids.length||Date.now()-me.last>70000&&me.ids.length<NM))return ask();
+  if(wav&&(!me.ids.length||Date.now()-me.last>150000&&me.n<3))return ask();
   next(5000)}
 setInterval(()=>{const e=$('#el');if(e&&J)e.textContent='已經等了 '+mmss((Date.now()-J.t0)/1000)},1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&J){wake(true);if(!J.asking)next(200)}});
