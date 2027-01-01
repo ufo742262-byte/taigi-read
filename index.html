@@ -72,7 +72,7 @@ details{border-bottom:1px solid var(--line)}summary{padding:15px 0;font:19px Hun
 .src{font-size:14px;color:var(--mut)}
 input[type=date],input[type=search]{font:inherit;padding:11px 12px;border:1px solid var(--mut);border-radius:12px;width:100%;background:#fff;color:var(--ink);min-height:48px}
 .art{background:#fff;border-radius:16px;padding:16px 16px 4px;font-size:22px;line-height:2}.art.py{line-height:2.5}
-.art ruby{margin:0 2px}.art p{margin:0 0 14px;text-indent:2em}.art rt{font-size:12px;color:var(--mut)}
+.art ruby{margin:0 2px}.art p{margin:0 0 14px;text-indent:2em}.art .dim{opacity:.38}.art rt{font-size:12px;color:var(--mut)}
 .wd{cursor:pointer;border-radius:5px}.wd:active{background:#fff3cf}
 .bx{background:#fde6ec;color:#a81f48;border-bottom:3px solid var(--lian);border-radius:4px 4px 0 0}.bt{background:#fff3cf;border-bottom:3px dotted #b57c00}.bm{color:#8b7f95;text-decoration:line-through}
 ol.st{margin:14px 0;padding-left:1.5em}ol.st li{margin-bottom:8px}
@@ -87,6 +87,8 @@ body{padding-bottom:calc(200px + env(safe-area-inset-bottom))}
 .dot{width:14px;height:14px;border-radius:50%;background:var(--lian);flex:none}
 .lv{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin:0 0 10px}.lv i{display:block;height:100%;width:0;background:var(--tshai)}
 audio{width:100%;margin:6px 0 4px}
+/* 選段落：選到的填滿 */
+.sg{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}.sg button{flex:1 0 auto;min-height:48px;padding:6px 14px;border:2px solid var(--kio);border-radius:14px;background:#fff;font-size:18px}.sg button[aria-pressed=true]{background:var(--kio);color:#fff}.sg button:disabled{opacity:.5}
 #toast{bottom:190px!important}
 </style>
 </head>
@@ -127,11 +129,15 @@ function cmp(r,h){if(FW[r.c]&&FW[r.c].split(' ').includes(h.b)&&(r.c!=='落'||h.
   return best}
 const near=(a,b)=>{const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let d=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,d+(a[i-1]===b[j-1]?0:1));d=t}}return m[b.length]/Math.max(a.length,b.length)};
 function refs(i){const o=[];RD.A[i].p.forEach((p,pi)=>{const r=SP[i].r[pi].split(' ');[...p].filter(isH).forEach((c,k)=>o.push({c,pi,i:k,s:r[k],...parse(r[k]),v:(SP[i].v[pi+'-'+k]||'').split(' ').filter(Boolean).map(parse)}))});return o}
-function compare(i,tr){const R=refs(i),H=heard(tr),n=R.length,m=H.length,D=[],G=[],B=[],E=[];
+/* 只唸一段時，段號記在錄音編號尾巴（…seg1 加一碼）；-1 是整篇 */
+const segOf=x=>{const m=/seg(\d)\d$/.exec(x&&x.id||'');return m?+m[1]:-1},segT=k=>k<0?'整篇':'第 '+(k+1)+' 段';
+function compare(i,tr,seg=-1){const A0=refs(i),R=seg<0?A0:A0.filter(r=>r.pi===seg),off=seg<0?0:A0.findIndex(r=>r.pi===seg),H=heard(tr),n=R.length,m=H.length,D=[],G=[],B=[],E=[];
   /* 漏字：開頭罰得重、接著漏罰得輕，跳行或只唸半篇才會是完整一段，不會切得很碎 */
-  for(let a=0;a<=n;a++){D.push(new Float32Array(m+1));G.push(new Float32Array(m+1).fill(1e6));B.push(new Uint8Array(m+1));E.push(new Uint8Array(m+1));for(let b=0;b<=m;b++){if(!a){D[a][b]=b*.8;B[a][b]=2;continue}
+  /* 選一段卻連前後段也唸了：頭尾多唸的不算 */
+  const fr=seg>=0&&m>n+8?.01:.8;
+  for(let a=0;a<=n;a++){D.push(new Float32Array(m+1));G.push(new Float32Array(m+1).fill(1e6));B.push(new Uint8Array(m+1));E.push(new Uint8Array(m+1));for(let b=0;b<=m;b++){if(!a){D[a][b]=b*fr;B[a][b]=2;continue}
     const o=D[a-1][b]+.9,g=G[a-1][b]+.3;G[a][b]=Math.min(o,g);E[a][b]=g<o?1:0;let x=1e6,z=1e6;
-    if(b){const k=cmp(R[a-1],H[b-1]);x=D[a-1][b-1]+(k===0?0:k===1?.25:.5+near(R[a-1].b,H[b-1].b)*.9);z=D[a][b-1]+.8}
+    if(b){const k=cmp(R[a-1],H[b-1]);x=D[a-1][b-1]+(k===0?0:k===1?.25:.5+near(R[a-1].b,H[b-1].b)*.9);z=D[a][b-1]+(a===n?fr:.8)}
     const y=G[a][b];D[a][b]=Math.min(x,y,z);B[a][b]=x<=y&&x<=z?0:y<=z?1:2}}
   let a=n,b=m,st=0;const ex=[];while(a||b){const w=st?1:B[a][b];if(w===0){a--;b--;R[a].h=H[b];R[a].k=cmp(R[a],H[b])}else if(w===1){st=E[a][b];a--;R[a].k=3}else{b--;ex.push([a,H[b]])}}
   const items=[],W=SP[i].w,done=new Set();
@@ -140,18 +146,18 @@ function compare(i,tr){const R=refs(i),H=heard(tr),n=R.length,m=H.length,D=[],G=
     let s=x,l=1,id=0;
     for(let q=0;q<6&&x-q>=0&&R[x-q].pi===r.pi;q++){const e=W[r.pi+'-'+R[x-q].i];if(e&&e[0]>q){s=x-q;l=e[0];id=e[1];break}}
     for(let z=s;z<s+l;z++)done.add(z);items.push({x:s,y:s+l-1,id})});
-  ex.reverse().forEach(e=>{const it=items.find(t=>!t.gap&&e[0]>t.x&&e[0]<=t.y);if(it)(it.ex=it.ex||[]).push(e);else items.push({x:e[0],add:e[1]})});
-  items.sort((p,q)=>p.x-q.x);const good=R.filter(r=>r.k===0).length;return {R,items,good,n,bad:m<5||good/n<.35&&good/Math.max(m,1)<.5}}
+  ex.reverse().filter(e=>fr===.8||e[0]>0&&e[0]<n).forEach(e=>{const it=items.find(t=>!t.gap&&e[0]>t.x&&e[0]<=t.y);if(it)(it.ex=it.ex||[]).push(e);else items.push({x:e[0],add:e[1]})});
+  items.sort((p,q)=>p.x-q.x);const good=R.filter(r=>r.k===0).length;return {R,items,good,n,seg,off,bad:m<5||good/n<.35&&(seg>=0||good/Math.max(m,1)<.5)}}
 function why(r){const p=r.h,q=r;if(!p)return '這個字沒聽到。';
   if(/nn$/.test(q.b)&&p.b===q.b.slice(0,-2))return '鼻音沒出來：「'+q.s+'」的氣要從鼻子出來。';
   const e=(q.b.match(/[ptkh]$/)||[''])[0];if(e&&!/[ptkh]$/.test(p.b)&&near(p.b,q.b)<.6)return '「'+q.s+'」要短短停住：'+({p:'最後嘴唇閉起來',t:'最後舌尖頂住上排牙齒後面',k:'最後舌根頂住',h:'喉嚨馬上收住'})[e]+'。';
   const de=b=>b.replace(/^(tsh|ph|th|kh)/,x=>x.slice(0,-1));if(p.b!==q.b&&de(p.b)===de(q.b))return '「'+q.s+'」'+(de(q.b)!==q.b?'要噴氣，手放嘴巴前面會感覺到風。':'不要噴氣。');
   if(r.k===1)return '音對，聲調聽起來不一樣。單獨唸是'+TN[q.t]+'。';return ''}
-function artH(i,C){const py=AR&&AR.py,cl={};if(C)C.items.forEach(t=>{if(!t.add)for(let z=t.x;z<=t.y;z++)cl[z]=C.R[z].k===3?'bm':t.gap?'bm':C.R[z].k===2?'bx':C.R[z].k===1?'bt':''});
+function artH(i,C){const py=AR&&AR.py,kk=C?C.seg:AR&&AR.seg>=0?AR.seg:-1,cl={};if(C)C.items.forEach(t=>{if(!t.add)for(let z=t.x;z<=t.y;z++)cl[z+C.off]=C.R[z].k===3?'bm':t.gap?'bm':C.R[z].k===2?'bx':C.R[z].k===1?'bt':''});
   let g=0;return '<div class="art tw'+(py?' py':'')+'">'+RD.A[i].p.map((p,pi)=>{const r=SP[i].r[pi].split(' '),W=SP[i].w;let k=0,end=-1,h='';for(const c of p){if(!isH(c)){if(end>=0&&k>=end){h+='</span>';end=-1}h+=esc(c);continue}
       if(end>=0&&k>=end){h+='</span>';end=-1}const e=W[pi+'-'+k];if(end<0&&e&&e[1]){h+='<span class="wd" role="button" tabindex="0" data-id="'+e[1]+'">';end=k+e[0]}
       const x=cl[g]?'<span class="'+cl[g]+'">'+c+'</span>':c;h+=py?'<ruby>'+x+'<rt>'+r[k]+'</rt></ruby>':x;k++;g++}
-    return '<p>'+h+(end>=0?'</span>':'')+'</p>'}).join('')+'</div>'}
+    return '<p'+(kk>=0&&kk!==pi?' class="dim"':'')+'>'+h+(end>=0?'</span>':'')+'</p>'}).join('')+'</div>'}
 function itemH(C,t,a){const R=C.R;if(t.gap){return '<div><span><b>從「'+esc(R[t.x].c+(R[t.x+1]||{c:''}).c)+'」到「'+esc(R[t.y-1].c+R[t.y].c)+'」</b><small>'+(t.y===C.n-1?'後面這一段沒有聽到，可能沒唸完。':'這一段沒有聽到，是不是跳行了？')+'</small></span></div>'}
   if(t.add)return '<div><span><b>多了一個音 '+esc(t.add.s)+'</b><small>在「'+esc((R[t.x-1]||{c:''}).c)+'」後面，原文沒有。</small></span></div>';
   const q=R.slice(t.x,t.y+1),h=[];q.forEach((r,z)=>{(t.ex||[]).filter(e=>e[0]===t.x+z).forEach(e=>h.push(e[1].s));if(r.h)h.push(r.h.s)});const u=q.some(r=>r.h&&r.h.u),w=q.filter(r=>r.k===2).length>1?['整個詞聽起來不一樣。']:q.every(r=>r.k===3)?[q.length>1?'這個詞沒聽到。':'這個字沒聽到。']:[...new Set(q.filter(r=>r.k).map(why).filter(Boolean))];
@@ -162,14 +168,15 @@ async function wake(on){try{if(on){if(!WL)WL=await navigator.wakeLock.request('s
 /* 網址 # 後面：a 第幾篇、u 後台編號、t 通行碼。# 後面的字不會送到 GitHub */
 const Q=new URLSearchParams(location.hash.slice(1)),I=Math.floor(+Q.get('a'))||0,OK=/^[\w-]{20,120}$/.test(Q.get('u')||'')&&/^\w{20,80}$/.test(Q.get('t')||'')&&RD.A[I];
 const API='https://script.google.com/macros/s/'+Q.get('u')+'/exec',MAX=180;
-let AR={i:I,py:false},cur=null,err='',R=null,wav=null,mine=null,tm1=null,st='idle';
+let AR={i:I,py:false,seg:0},cur=null,err='',R=null,wav=null,mine=null,tm1=null,st='idle';
 /* st：idle 可以錄、ask 等麥克風、rec 錄音中、send 送出中、wait 排隊、run 聽寫中 */
 async function api(o){const c=new AbortController(),k=setTimeout(()=>c.abort(),150000);try{const r=await fetch(API,{method:'POST',body:JSON.stringify({rec:Q.get('t'),...o}),signal:c.signal});return await r.json()}finally{clearTimeout(k)}}
 const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const session=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}};
-function draw(){const C=cur?compare(I,cur.tr):null,a=RD.A[I],y=scrollY;
+function draw(){const C=cur?compare(I,cur.tr,segOf(cur)):null,a=RD.A[I],y=scrollY;
   let h=(history.length>1?'<button id="bk" style="border:0;background:none;padding:10px 0;color:var(--kio2)">回練習</button>':'')+'<h1 class="tw">'+esc(a.t)+'</h1>';
-  if(C)h+='<div class="res" style="box-shadow:inset 0 0 0 2px var(--kio2)" role="status"><h3>'+(C.bad?'這段錄音和文章對不起來':C.items.length?'有 '+C.items.length+' 個地方聽起來不一樣':'整篇聽起來都和原文一樣')+'</h3><p class="mut" style="margin:0">'+(C.bad?'可能只唸了一小段，或聲音太小。請再錄一次。':'AI 也會聽錯，當參考就好，這不是考試分數。')+'</p></div>';
+  h+='<p class="mut" id="sgl" style="margin:10px 0 0">要唸哪一段？</p><div class="sg tw" role="group" aria-labelledby="sgl">'+[...a.p.map((_,k)=>k),-1].map(k=>'<button data-s="'+k+'" aria-pressed="'+(AR.seg===k)+'"'+(st==='idle'?'':' disabled')+'>'+segT(k)+'</button>').join('')+'</div>';
+  if(C)h+='<div class="res" style="box-shadow:inset 0 0 0 2px var(--kio2)" role="status"><h3>'+(C.bad?'這段錄音和文章對不起來':C.items.length?'有 '+C.items.length+' 個地方聽起來不一樣':segT(C.seg)+'聽起來都和原文一樣')+'</h3><p class="mut" style="margin:0">'+(C.bad?'可能選到別段，或聲音太小。看一下上面選的是不是你唸的那段，再錄一次。':'AI 也會聽錯，當參考就好，這不是考試分數。')+'</p></div>';
   h+='<p class="mut">點文章裡的詞，可以聽辭典的發音。</p>'+artH(I,C&&!C.bad?C:null)+'<button class="btn" id="py" style="margin-top:10px" aria-pressed="'+AR.py+'">'+(AR.py?'收起拼音':'看每個字的拼音')+'</button>';
   if(C&&!C.bad&&C.items.length)h+='<p class="mut" style="margin-top:12px"><span class="bx">紅底</span> 音不一樣　<span class="bt">黃底</span> 只有聲調不一樣　<span class="bm">劃掉</span> 沒聽到</p><h2>這幾個地方再聽一次</h2><div class="list">'+C.items.map((t,n)=>itemH(C,t,n)).join('')+'</div>';
   if(mine)h+='<h2>聽自己的錄音</h2><audio controls src="'+mine+'"></audio><p class="mut">只留在這一頁，關掉就沒有了。</p>';
@@ -177,15 +184,16 @@ function draw(){const C=cur?compare(I,cur.tr):null,a=RD.A[I],y=scrollY;
   h+='<p class="src" style="margin-top:20px">錄音會傳給 Google 的免費 AI 聽寫，Google 可能拿來改進產品。請只唸文章，不要講家裡的事。發音出處：教育部《臺灣台語常用詞辭典》。</p>';
   $('#m').innerHTML=h;scrollTo(0,y);bindE();
   document.querySelectorAll('.art .wd,.list [data-id]').forEach(b=>{b.onclick=()=>{if(st==='rec'||st==='ask')return;play(aid(+b.dataset.id))};if(b.matches('.wd'))b.onkeydown=e=>{if(e.key==='Enter')b.click()}});
-  const k=$('#bk');if(k)k.onclick=()=>{if(st==='idle'||confirm('錄音還沒處理完，要離開嗎？'))history.back()};$('#py').onclick=()=>{AR.py=!AR.py;draw()}}
+  const k=$('#bk');if(k)k.onclick=()=>{if(st==='idle'||confirm('錄音還沒處理完，要離開嗎？'))history.back()};$('#py').onclick=()=>{AR.py=!AR.py;draw()};document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>pick(+b.dataset.s))}
+function pick(k){if(st!=='idle')return;AR.seg=k;cur=null;wav=null;if(mine){URL.revokeObjectURL(mine);mine=null}draw();to('idle')}
 function bar(){let h='';
   if(!OK)h='<p>這一頁要從「台語認證小幫手」打開：練習 > 朗讀 > 選一篇 > 開始錄音。</p>';
-  else if(st==='idle')h=(err?'<div class="alert" role="alert" style="margin:0 0 10px">'+esc(err)+'</div>':'')+(wav&&err?'<button class="btn" id="ag" style="margin-bottom:8px">再送一次，不用重錄</button>':'')+'<button class="btn go" id="go"><span class="dot"></span>'+(cur||mine?'再錄一次':'開始錄音')+'</button>';
+  else if(st==='idle')h=(err?'<div class="alert" role="alert" style="margin:0 0 10px">'+esc(err)+'</div>':'')+(wav&&err?'<button class="btn" id="ag" style="margin-bottom:8px">再送一次，不用重錄</button>':'')+(cur&&AR.seg>=0&&AR.seg<RD.A[I].p.length-1?'<div class="row"><button class="btn" id="go">再錄一次</button><button class="btn go" id="nxs">唸下一段</button></div>':'<button class="btn go" id="go"><span class="dot"></span>'+(cur||mine?'再錄一次':'開始錄音')+'（'+segT(AR.seg)+'）</button>');
   else if(st==='ask')h='<p>請按「允許」使用麥克風</p><button class="btn go" disabled>準備中…</button>';
   else if(st==='rec')h='<p>錄音中 <b id="sec">0:00</b></p><div class="lv"><i id="lv"></i></div><div class="row"><button class="btn" id="no" style="flex:1">取消</button><button class="btn stop" id="ok" style="flex:2">唸完了，送出</button></div>';
   else h='<p role="status" style="margin:0"><b style="font-weight:400;font-size:19px" class="tw">'+({send:'送出中…',wait:'Google 現在很忙，正在排隊',run:'正在聽你的錄音'})[st]+'</b><br><span class="mut">'+({send:'請不要關掉這一頁。',wait:'這一頁開著就會自動再送，不用重錄。',run:'大約 1～3 分鐘，聽完會自動出現。螢幕先不要關。'})[st]+'<br><span id="el"></span></span></p>';
-  $('#rc').innerHTML=h;const on=(s,f)=>{const e=$(s);if(e)e.onclick=f};on('#go',rec);on('#ok',()=>end(true));on('#no',()=>end(false));on('#ag',()=>send())}
-function to(s,e){st=s;err=e||'';bar()}
+  $('#rc').innerHTML=h;const on=(s,f)=>{const e=$(s);if(e)e.onclick=f};on('#go',rec);on('#nxs',()=>{pick(AR.seg+1);const p=document.querySelectorAll('.art p')[AR.seg];if(p)scrollTo({top:p.getBoundingClientRect().top+scrollY-90,behavior:'smooth'})});on('#ok',()=>end(true));on('#no',()=>end(false));on('#ag',()=>send())}
+function to(s,e){st=s;err=e||'';document.querySelectorAll('[data-s]').forEach(b=>b.disabled=s!=='idle');bar()}
 async function rec(){stop();document.querySelectorAll('audio').forEach(a=>a.pause());
   if(!navigator.mediaDevices||!window.MediaRecorder)return to('idle','這個畫面不能錄音。請用 Safari 打開小幫手再試。');
   to('ask');let s;session('play-and-record');
@@ -199,7 +207,7 @@ function meter(me){try{const C=window.AudioContext||window.webkitAudioContext;me
   const f=()=>{if(R!==me||st!=='rec')return;n.getByteTimeDomainData(b);let p=0;for(const x of b)p=Math.max(p,Math.abs(x-128));const e=$('#lv');if(e)e.style.width=Math.min(100,p*1.6)+'%';requestAnimationFrame(f)};f()}catch(e){}}
 function end(ok){const me=R;if(!me||me.over)return;me.over=true;me.send=ok;clearInterval(me.k);if(me.m.state!=='inactive')me.m.stop();else fin(me)}
 async function fin(me){if(me.fin)return;me.fin=true;clearInterval(me.k);const sec=(Date.now()-me.t)/1000;me.s.getTracks().forEach(t=>{t.onended=null;t.stop()});if(me.c)me.c.close().catch(()=>{});R=null;wake(false);session('playback');
-  if(!me.send)return to('idle');if(sec<4)return to('idle','太短了，請把文章從頭唸到尾。');if(!me.d.length)return to('idle','沒有錄到聲音，請再錄一次。');
+  if(!me.send)return to('idle');if(sec<4)return to('idle','太短了，請把選的那段唸完。');if(!me.d.length)return to('idle','沒有錄到聲音，請再錄一次。');
   const b=new Blob(me.d,{type:me.m.mimeType});if(mine)URL.revokeObjectURL(mine);mine=URL.createObjectURL(b);cur=null;draw();to('send');
   try{wav=await toWav(b)}catch(e){wav=null;return to('idle','錄音檔讀不出來，請再錄一次。')}
   if(wav.peak<.02){wav=null;return to('idle','幾乎沒有聲音。請靠近手機一點，再錄一次。')}
@@ -229,8 +237,8 @@ function flac(q,rate){const B=4096,n=q.length,out=new Uint8Array(n*5+2000);let p
 const LIM=1200000,nid=()=>'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);let J=null;
 function remember(){try{J&&J.ids.length?sessionStorage.setItem('J'+I,JSON.stringify(J)):sessionStorage.removeItem('J'+I)}catch(e){}}
 function stopJob(e){clearTimeout(tm1);J=null;remember();wake(false);to('idle',e)}
-async function send(){clearTimeout(tm1);if(!wav)return;J={s:nid(),n:0,ids:[],t0:Date.now(),fail:0,last:0};to('send');wake(true);await ask()}
-async function ask(){const me=J;if(!me||!wav||me.asking)return;me.asking=true;if(!me.rid)me.rid=nid();let d;
+async function send(){clearTimeout(tm1);if(!wav)return;J={s:nid(),k:AR.seg,n:0,ids:[],t0:Date.now(),fail:0,last:0};to('send');wake(true);await ask()}
+async function ask(){const me=J;if(!me||!wav||me.asking)return;me.asking=true;if(!me.rid)me.rid=nid()+(me.k>=0?'seg'+me.k:'');let d;
   try{d=await api({op:'send',id:me.rid,s:me.s,a:I,n:RD.A[I].t,data:wav.data})}catch(e){d={busy:true,net:true}}me.asking=false;if(J!==me)return;
   if(d.ok){me.ids.push(...d.ids);me.rid='';me.n++;me.last=Date.now();me.fail=0;remember();to('run');return next(5000)}
   if(!d.busy)return stopJob(d.err||'送不出去，請再試一次。');
@@ -249,7 +257,7 @@ async function tick(){const me=J;if(!me||me.busy)return;if(!me.ids.length){if(wa
   next(5000)}
 setInterval(()=>{const e=$('#el');if(e&&J)e.textContent='已經等了 '+mmss((Date.now()-J.t0)/1000)},1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&J){wake(true);if(!J.asking)next(200)}});
-function resume(){try{const o=JSON.parse(sessionStorage.getItem('J'+I)||'null');if(OK&&o&&o.ids&&o.ids.length&&Date.now()-o.t0<LIM){J={...o,asking:false,busy:false};to('run');wake(true);next(500)}}catch(e){}}
+function resume(){try{const o=JSON.parse(sessionStorage.getItem('J'+I)||'null');if(OK&&o&&o.ids&&o.ids.length&&Date.now()-o.t0<LIM){J={...o,asking:false,busy:false};AR.seg=o.k>=0?o.k:-1;draw();to('run');wake(true);next(500)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&R)R.away=true});
 addEventListener('beforeunload',e=>{if(st!=='idle')e.preventDefault()});
 addEventListener('hashchange',()=>location.reload());
