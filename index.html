@@ -162,7 +162,7 @@ async function wake(on){try{if(on){if(!WL)WL=await navigator.wakeLock.request('s
 /* 網址 # 後面：a 第幾篇、u 後台編號、t 通行碼。# 後面的字不會送到 GitHub */
 const Q=new URLSearchParams(location.hash.slice(1)),I=Math.floor(+Q.get('a'))||0,OK=/^[\w-]{20,120}$/.test(Q.get('u')||'')&&/^\w{20,80}$/.test(Q.get('t')||'')&&RD.A[I];
 const API='https://script.google.com/macros/s/'+Q.get('u')+'/exec',MAX=180;
-let AR={i:I,py:false},cur=null,err='',R=null,wav=null,mine=null,tm1=null,st='idle',sid='';
+let AR={i:I,py:false},cur=null,err='',R=null,wav=null,mine=null,tm1=null,st='idle';
 /* st：idle 可以錄、ask 等麥克風、rec 錄音中、send 送出中、wait 排隊、run 聽寫中 */
 async function api(o){const c=new AbortController(),k=setTimeout(()=>c.abort(),90000);try{const r=await fetch(API,{method:'POST',body:JSON.stringify({rec:Q.get('t'),...o}),signal:c.signal});return await r.json()}finally{clearTimeout(k)}}
 const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
@@ -183,8 +183,8 @@ function bar(){let h='';
   else if(st==='idle')h=(err?'<div class="alert" role="alert" style="margin:0 0 10px">'+esc(err)+'</div>':'')+(wav&&err?'<button class="btn" id="ag" style="margin-bottom:8px">再送一次，不用重錄</button>':'')+'<button class="btn go" id="go"><span class="dot"></span>'+(cur||mine?'再錄一次':'開始錄音')+'</button>';
   else if(st==='ask')h='<p>請按「允許」使用麥克風</p><button class="btn go" disabled>準備中…</button>';
   else if(st==='rec')h='<p>錄音中 <b id="sec">0:00</b></p><div class="lv"><i id="lv"></i></div><div class="row"><button class="btn" id="no" style="flex:1">取消</button><button class="btn stop" id="ok" style="flex:2">唸完了，送出</button></div>';
-  else h='<p role="status" style="margin:0"><b style="font-weight:400;font-size:19px" class="tw">'+({send:'送出中…',wait:'Google 現在很忙，正在排隊',run:'正在聽你的錄音'})[st]+'</b><br><span class="mut">'+({send:'請不要關掉這一頁。',wait:'這一頁開著就會自動再送，不用重錄。',run:'大約 1～2 分鐘，聽完會自動出現結果。'})[st]+'</span></p>';
-  $('#rc').innerHTML=h;const on=(s,f)=>{const e=$(s);if(e)e.onclick=f};on('#go',rec);on('#ok',()=>end(true));on('#no',()=>end(false));on('#ag',()=>send(true))}
+  else h='<p role="status" style="margin:0"><b style="font-weight:400;font-size:19px" class="tw">'+({send:'送出中…',wait:'Google 現在很忙，正在排隊',run:'正在聽你的錄音'})[st]+'</b><br><span class="mut">'+({send:'請不要關掉這一頁。',wait:'這一頁開著就會自動再送，不用重錄。',run:'大約 1～3 分鐘，聽完會自動出現。螢幕先不要關。'})[st]+'<br><span id="el"></span></span></p>';
+  $('#rc').innerHTML=h;const on=(s,f)=>{const e=$(s);if(e)e.onclick=f};on('#go',rec);on('#ok',()=>end(true));on('#no',()=>end(false));on('#ag',()=>send())}
 function to(s,e){st=s;err=e||'';bar()}
 async function rec(){stop();document.querySelectorAll('audio').forEach(a=>a.pause());
   if(!navigator.mediaDevices||!window.MediaRecorder)return to('idle','這個畫面不能錄音。請用 Safari 打開小幫手再試。');
@@ -203,7 +203,7 @@ async function fin(me){if(me.fin)return;me.fin=true;clearInterval(me.k);const se
   const b=new Blob(me.d,{type:me.m.mimeType});if(mine)URL.revokeObjectURL(mine);mine=URL.createObjectURL(b);cur=null;draw();to('send');
   try{wav=await toWav(b)}catch(e){wav=null;return to('idle','錄音檔讀不出來，請再錄一次。')}
   if(wav.peak<.02){wav=null;return to('idle','幾乎沒有聲音。請靠近手機一點，再錄一次。')}
-  if(me.away)toast('剛剛離開過這個畫面，那段可能沒錄到');sid='';send(false)}
+  if(me.away)toast('剛剛離開過這個畫面，那段可能沒錄到');send()}
 /* 轉成 16k 單聲道 WAV：各種手機錄的格式不同，轉成同一種才穩 */
 async function toWav(b){const O=window.OfflineAudioContext||window.webkitOfflineAudioContext,c=new O(1,16000,16000),buf=await new Promise(async(y,n)=>{const p=c.decodeAudioData(await b.arrayBuffer(),y,n);if(p&&p.catch)p.catch(n)});
   const n=buf.length,x=new Float32Array(n);for(let k=0;k<buf.numberOfChannels;k++){const d=buf.getChannelData(k);for(let j=0;j<n;j++)x[j]+=d[j]/buf.numberOfChannels}
@@ -211,23 +211,38 @@ async function toWav(b){const O=window.OfflineAudioContext||window.webkitOffline
   s(0,'RIFF');v.setUint32(4,36+n*2,true);s(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,r,true);v.setUint32(28,r*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);s(36,'data');v.setUint32(40,n*2,true);
   for(let j=0;j<n;j++)v.setInt16(44+j*2,Math.max(-1,Math.min(1,x[j]*g))*32767,true);
   const u=await new Promise(y=>{const f=new FileReader();f.onload=()=>y(f.result);f.readAsDataURL(new Blob([v.buffer]))});return {data:u.slice(u.indexOf(',')+1),peak,sec:n/r}}
-/* 忙線：每 30 秒用同一份錄音再送，最多 20 分鐘 */
-async function send(fresh){clearTimeout(tm1);if(!wav)return;if(!sid||fresh){sid='w'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);send.t=Date.now()}if(!send.t)send.t=Date.now();to('send');let d;
-  try{d=await api({op:'send',id:sid,a:I,n:RD.A[I].t,data:wav.data})}catch(e){d={busy:true,net:true}}
-  if(d.ok){send.n=0;to('run');poll(Date.now());return}
-  if(!d.busy)return to('idle',d.err||'送不出去，請再試一次。');
-  if(d.net&&(send.n=(send.n||0)+1)>=3){send.n=0;return to('idle','連不上，請檢查網路。')}
-  if(Date.now()-send.t>1200000)return to('idle','Google 一直很忙，晚一點再送。');
-  to('wait');tm1=setTimeout(()=>send(false),d.net?8000:30000)}
-function poll(t0){clearTimeout(tm1);tm1=setTimeout(async()=>{let d=null;try{d=await api({op:'list',id:sid})}catch(e){}
-  if(d&&!d.ok&&!d.busy)return to('idle',d.err||'請再試一次。');const x=d&&d.item;
-  if(x&&x.st==='ok'){cur=x;to('idle');draw();scrollTo({top:0,behavior:'smooth'});return}
-  if(x&&x.st==='err'){if(x.again&&Date.now()-send.t<1200000){sid='w'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);to('wait');tm1=setTimeout(()=>send(false),30000);return}return to('idle',x.err)}
-  if(Date.now()-t0>1200000)return to('idle','等太久了，請再送一次。');poll(t0)},6000)}
+/* 送出。J：s 這次錄音、m 下一個要請的模型、ids 正在聽的、t0 開始時間。
+   一個模型忙就馬上換下一個；超過 70 秒沒結果就多請一個一起聽；三個都忙才等 30 秒。20 分鐘還不行就停 */
+const NM=3,LIM=1200000,nid=()=>'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);let J=null;
+function remember(){try{J&&J.ids.length?sessionStorage.setItem('J'+I,JSON.stringify(J)):sessionStorage.removeItem('J'+I)}catch(e){}}
+function stopJob(e){clearTimeout(tm1);J=null;remember();wake(false);to('idle',e)}
+async function send(){clearTimeout(tm1);if(!wav)return;J={s:nid(),m:0,ids:[],t0:Date.now(),fail:0,last:0};to('send');wake(true);await ask();}
+/* 請一個模型聽。成功回 true */
+async function ask(){const me=J;if(!me||!wav)return false;if(me.asking)return false;me.asking=true;let net=0,msg='',out=0;
+  try{for(let k=0;k<NM;k++){const id=nid(),m=me.m++%NM;let d;try{d=await api({op:'send',id,s:me.s,m,a:I,n:RD.A[I].t,data:wav.data})}catch(e){d={busy:true,net:true}}
+    if(J!==me)return false;if(d.ok){me.ids.push(id);me.last=Date.now();me.fail=0;remember();to('run');next(5000);return true}
+    if(!d.busy){stopJob(d.err||'送不出去，請再試一次。');return false}if(d.net){net++;break}msg=d.err||msg;if(/免費次數/.test(msg))out++}
+  }finally{me.asking=false}
+  if(net&&++me.fail>=3&&!me.ids.length){stopJob('連不上，請檢查網路。');return false}
+  if(out===NM&&!me.ids.length||Date.now()-me.t0>LIM){stopJob(out===NM?'今天的免費次數用完了，明天再練這個。':'Google 一直很忙，晚一點再送。');return false}
+  me.last=Date.now();if(me.ids.length)next(5000);else{to('wait');next(net?8000:30000)}return false}
+function next(ms){clearTimeout(tm1);tm1=setTimeout(tick,ms)}
+async function tick(){const me=J;if(!me||me.busy)return;if(!me.ids.length){if(wav)return ask();return stopJob('沒有聽寫成功，請再錄一次。')}
+  me.busy=true;let d=null;try{d=await api({op:'list',ids:me.ids})}catch(e){}finally{me.busy=false}if(J!==me)return;
+  if(d&&d.ok){const ok=d.items.find(x=>x.st==='ok');if(ok){cur=ok;stopJob();draw();scrollTo({top:0,behavior:'smooth'});return}
+    const none=d.items.find(x=>x.st==='err'&&/聽不到人聲/.test(x.err));if(none)return stopJob(none.err);
+    me.ids=me.ids.filter(i=>d.items.some(x=>x.id===i&&x.st==='run'));remember()}
+  else if(d&&!d.busy)return stopJob(d.err||'請再試一次。');
+  if(Date.now()-me.t0>LIM)return stopJob('等太久了，請再送一次。');
+  if(wav&&(!me.ids.length||Date.now()-me.last>70000&&me.ids.length<NM))return ask();
+  next(5000)}
+setInterval(()=>{const e=$('#el');if(e&&J)e.textContent='已經等了 '+mmss((Date.now()-J.t0)/1000)},1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&J){wake(true);if(!J.asking)next(200)}});
+function resume(){try{const o=JSON.parse(sessionStorage.getItem('J'+I)||'null');if(OK&&o&&o.ids&&o.ids.length&&Date.now()-o.t0<LIM){J={...o,asking:false,busy:false};to('run');wake(true);next(500)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&R)R.away=true});
 addEventListener('beforeunload',e=>{if(st!=='idle')e.preventDefault()});
 addEventListener('hashchange',()=>location.reload());
-draw();bar();
+draw();bar();resume();
 </script>
 </body>
 </html>
